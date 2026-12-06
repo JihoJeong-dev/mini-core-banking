@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: mini-core-banking
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521/FREEPDB1
+    username: bank
+    password: ${DB_PASSWORD}
