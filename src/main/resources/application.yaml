@@ -5,3 +5,8 @@ spring:
     url: jdbc:oracle:thin:@localhost:1521/FREEPDB1
     username: bank
     password: ${DB_PASSWORD}
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
