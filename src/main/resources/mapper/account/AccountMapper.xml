@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.jihojeong.mini_core_banking.account.AccountMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO account (account_number, owner_name, balance)
+        VALUES (#{accountNumber}, #{ownerName}, #{balance})
+    </insert>
+
+    <select id="findById" resultType="io.github.jihojeong.mini_core_banking.account.Account">
+        SELECT id, account_number, owner_name, balance, status, created_at
+        FROM account
+        WHERE id = #{id}
+    </select>
+    
+    <select id="nextAccountSequence" resultType="long" flushCache="true">
+        SELECT account_number_seq.NEXTVAL FROM dual
+    </select>
+    <select id="findByAccountNumber" resultType="io.github.jihojeong.mini_core_banking.account.Account">
+        SELECT id, account_number, owner_name, balance, status, created_at
+        FROM account
+        WHERE account_number = #{accountNumber}
+    </select>
+
+</mapper>

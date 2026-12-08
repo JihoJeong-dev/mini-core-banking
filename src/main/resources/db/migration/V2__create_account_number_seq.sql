@@ -1,0 +1,6 @@
+CREATE SEQUENCE account_number_seq
+    START WITH 1
+    INCREMENT BY 1
+    MAXVALUE 999999
+    NOCACHE
+    NOCYCLE;
