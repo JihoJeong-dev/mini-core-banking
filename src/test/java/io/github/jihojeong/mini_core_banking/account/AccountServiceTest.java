@@ -20,6 +20,7 @@ class AccountServiceTest {
 
         assertNotNull(account.getId());
         assertTrue(account.getAccountNumber().matches("110001-01-\\d{6}"));
+        System.out.println(account.getAccountNumber());
         assertEquals("정지호", account.getOwnerName());
         assertEquals(0L, account.getBalance());
     }
@@ -36,4 +37,22 @@ class AccountServiceTest {
 
         assertNotEquals(first.getAccountNumber(), second.getAccountNumber());
     }
+
+    @Test
+    void get_account_success() {
+        Account opened = accountService.open("정지호");
+
+        Account found = accountService.getAccount(opened.getAccountNumber());
+
+        assertEquals(opened.getAccountNumber(), found.getAccountNumber());
+        assertEquals("정지호", found.getOwnerName());
+        assertEquals(0L, found.getBalance());
+    }
+
+    @Test
+    void get_account_not_found() {
+        assertThrows(IllegalArgumentException.class,
+                () -> accountService.getAccount("999999-99-999999"));
+    }
+
 }

@@ -19,5 +19,10 @@
     <select id="nextAccountSequence" resultType="long" flushCache="true">
         SELECT account_number_seq.NEXTVAL FROM dual
     </select>
+    <select id="findByAccountNumber" resultType="io.github.jihojeong.mini_core_banking.account.Account">
+        SELECT id, account_number, owner_name, balance, status, created_at
+        FROM account
+        WHERE account_number = #{accountNumber}
+    </select>
 
 </mapper>

@@ -32,4 +32,14 @@ public class AccountService {
         accountMapper.insert(account);
         return account;
     }
+
+    @Transactional
+    public Account getAccount(String accountNumber) {
+        Account account = accountMapper.findByAccountNumber(accountNumber);
+
+        if (account == null) {
+            throw new IllegalArgumentException("존재하지 않는 계좌입니다.");
+        }
+        return account;
+    }
 }

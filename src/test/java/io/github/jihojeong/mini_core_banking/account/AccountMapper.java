@@ -7,4 +7,5 @@ public interface AccountMapper {
     void insert(Account account);
     Account findById(Long id);
     Long nextAccountSequence();
+    Account findByAccountNumber(String accountNumber);
 }
