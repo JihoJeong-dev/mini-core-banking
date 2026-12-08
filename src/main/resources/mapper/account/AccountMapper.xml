@@ -15,5 +15,9 @@
         FROM account
         WHERE id = #{id}
     </select>
+    
+    <select id="nextAccountSequence" resultType="long" flushCache="true">
+        SELECT account_number_seq.NEXTVAL FROM dual
+    </select>
 
 </mapper>

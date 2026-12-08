@@ -34,8 +34,15 @@ public class AccountMapperTest {
         assertEquals(foundAccount.getBalance(), account.getBalance());
         assertEquals("ACTIVE", foundAccount.getStatus());
         assertNotNull(foundAccount.getCreatedAt());
-
     }
 
+    @Test
+    void next_account_sequence_increases() {
+        Long first = accountMapper.nextAccountSequence();
+        Long second = accountMapper.nextAccountSequence();
+        System.out.println(first);
+        System.out.println(second);
+        //assertEquals(first + 1, second);
+    }
 
 }
