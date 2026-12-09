@@ -35,3 +35,65 @@ XML의 해당 select에 flushCache="true"를 추가 → 테스트 통과.
   의도가 안 보여서 쓰지 않는다 (우회일 뿐 해결이 아님).
 - INSERT/UPDATE/DELETE는 flushCache 기본값이 true라 실행할 때 캐시를 자동으로 비운다.
   비우지 않으면 데이터가 바뀐 뒤에도 캐시된 옛 조회 결과가 반환되기 때문이다.
+
+
+## Flyway 마이그레이션 실패로 테스트 9개 전부 실패 (2026-12-09)
+
+### 1. 정상 흐름
+앱(테스트 컨텍스트)이 뜰 때 Flyway가 이력 테이블을 읽고 아직 적용 안 된 V#를 실행해 성공으로 기록한다. 
+그 뒤 스프링 컨텍스트가 올라가고 테스트가 돈다.
+
+### 2. 오류가 난 곳
+`./gradlew test`에서 테스트 9개가 전부 `IllegalStateException`으로 실패.
+원인 체인을 따라가면 `FlywayMigrateException`(원인 `SQLSyntaxErrorException`)이었다. 
+이후 다시 돌렸을 때는 `FlywayValidateException`으로 바뀌었다. 
+증상은 테스트에서 났지만 실제 문제는 Flyway와 DB 상태였다.
+
+### 3. 원인 찾은 과정
+- V3 파일을 확인하니 sqlplus에서 성공한 내용과 같았다. 파일 문제가 아니라고 판단했다.
+- 이력 테이블을 조회하니 V3가 `success` 0으로 남아 있었다.
+- 앞서 sqlplus로 미리 만들어 둔 테이블과 시퀀스를 지우지 않은 채 Flyway를 돌린 것이 원인으로 추정된다. 
+
+
+### 4. 해결
+sqlplus로 만든 테이블과 시퀀스를 삭제하고, 실패로 남은 V3 이력 행을 지운 뒤 다시 실행했다.
+
+```sql
+DROP TABLE ledger;
+DROP SEQUENCE transaction_no_seq;
+DELETE FROM "flyway_schema_history" WHERE "version" = '3';
+COMMIT;
+```
+
+### 5. 이유
+- Oracle은 DDL을 롤백하지 못한다. 마이그레이션이 중간에 실패하면 앞 문장의 결과가 남는다.
+- Flyway는 실패한 마이그레이션을 이력에 실패로 남기고, 실패 이력이 있으면 다음 실행의 검증에서 진행을 막는다.
+- sqlplus로 미리 돌려 본 객체는 Flyway 실행 전에 반드시 지워야 한다.
+- 이력 삭제는 개발 DB 정리용이다. 운영에서는 쓰지 않는다.
+
+---
+
+## 이미 통과하던 get_account_not_found가 갑자기 실패 (2026-12-09)
+
+### 1. 정상 흐름
+존재하지 않는 계좌번호로 `getAccount`를 호출하면 `IllegalArgumentException`이 발생하고, `assertThrows`가 이를 받아 통과한다.
+
+### 2. 오류가 난 곳
+`AccountServiceTest.java:54`의 `assertThrows`가 예외를 받지 못해 `AssertionFailedError`가 났다. 다른 테스트 8개는 통과했다.
+
+### 3. 원인 찾은 과정
+- 코드를 바꾼 적이 없는데 실패했으므로 코드가 아니라 데이터를 의심했다.
+- 테스트가 "없는 번호"로 쓰는 `999999-99-999999`가 sqlplus 제약 시험에서 내가 만든 테스트 계좌 번호와 같다는 것을 확인했다.
+
+### 4. 해결
+시험용 계좌 두 개를 삭제하고 커밋했다.
+
+```sql
+DELETE FROM account WHERE account_number IN ('999999-99-999999', '999999-99-999998');
+COMMIT;
+```
+
+### 5. 이유
+시험 데이터에 `ROLLBACK`을 하지 않고 `DROP`을 먼저 실행했다. 
+Oracle은 DDL을 실행할 때 앞의 변경을 자동으로 커밋하므로 INSERT가 취소되지 않고 확정되어 DB에 남았다. 
+수동으로 DB에 데이터를 넣을 때는 끝나면 반드시 지우고, DDL 전에 롤백 여부를 먼저 정해야 한다.
