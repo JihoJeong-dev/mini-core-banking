@@ -97,3 +97,10 @@ COMMIT;
 시험 데이터에 `ROLLBACK`을 하지 않고 `DROP`을 먼저 실행했다. 
 Oracle은 DDL을 실행할 때 앞의 변경을 자동으로 커밋하므로 INSERT가 취소되지 않고 확정되어 DB에 남았다. 
 수동으로 DB에 데이터를 넣을 때는 끝나면 반드시 지우고, DDL 전에 롤백 여부를 먼저 정해야 한다.
+
+## 2026-12-11 실제 코드가 src/test에 들어가 있던 문제
+
+- 오류: Account, AccountMapper, AccountService, Ledger, LedgerMapper가 src/test/java에 있었다.
+  테스트는 main과 test를 같이 올려서 전부 통과했기 때문에 증상이 없었다.
+  앱을 실행하면 이 클래스들이 포함되지 않는다.
+- 해결: src/test/java에서 src/main/java로 옮기고 테스트 코드 통과
