@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.jihojeong.mini_core_banking.ledger.LedgerMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO ledger (transaction_no, account_id, type, amount, balance_after, counterparty_account_id)
+        VALUES (#{transactionNo}, #{accountId}, #{type}, #{amount}, #{balanceAfter},
+        #{counterpartyAccountId, jdbcType=NUMERIC})
+    </insert>
+
+    <select id="nextTransactionNoSeq" resultType="long" flushCache="true">
+        SELECT transaction_no_seq.NEXTVAL FROM dual
+    </select>
+
+    <select id="findByAccountId" resultType="io.github.jihojeong.mini_core_banking.ledger.Ledger">
+        SELECT id, transaction_no, account_id, type, amount, balance_after,counterparty_account_id,created_at
+        FROM ledger
+        WHERE account_id = #{accountId}
+        <if test="type != null">
+            AND type = #{type}
+        </if>
+        ORDER BY created_at ASC, id ASC
+    </select>
+
+
+</mapper>
+

@@ -4,6 +4,14 @@ package io.github.jihojeong.mini_core_banking.account;
 import java.time.LocalDateTime;
 
 public class Account {
+    private Long id;
+    private String accountNumber;
+    private String ownerName;
+    private Long balance;
+    private String status;
+    private LocalDateTime createdAt;
+
+    // getter, setter
     public Long getId() {
         return id;
     }
@@ -28,20 +36,20 @@ public class Account {
         this.ownerName = ownerName;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
     public Long getBalance() {
         return balance;
     }
 
     public void setBalance(Long balance) {
         this.balance = balance;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public LocalDateTime getCreatedAt() {
@@ -51,14 +59,4 @@ public class Account {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-
-    private Long id;
-    private String accountNumber;
-    private String ownerName;
-    private Long balance;
-    private String status;
-    private LocalDateTime createdAt;
-
-    // getter, setter
-
 }
