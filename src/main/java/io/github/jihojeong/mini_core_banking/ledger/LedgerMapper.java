@@ -12,6 +12,6 @@ public interface LedgerMapper {
     Long nextTransactionNoSeq();
     void insert(Ledger ledger);
 
-    List<Ledger> findByAccountId(@Param("accountId") Long accountId,@Param("type") String type);
+    List<Ledger> findByAccountId(@Param("accountId") Long accountId, @Param("type") String type);
     //인자가 둘 이상이므로 Param을 사용해 인자 이름을 구분해준다
 }
