@@ -35,8 +35,15 @@
         FROM account
         WHERE id = #{id} FOR UPDATE
     </select>
+
     <update id="updateBalance" >
         UPDATE account SET balance = #{balance} WHERE id = #{accountId}
     </update>
+
+    <update id="updateStatus" >
+        UPDATE account SET status = #{status} WHERE id = #{accountId}
+    </update>
+
+
 
 </mapper>

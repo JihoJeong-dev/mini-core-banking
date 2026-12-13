@@ -3,6 +3,7 @@ package io.github.jihojeong.mini_core_banking.account;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -83,5 +84,34 @@ public class AccountMapperTest {
 
         System.out.println(view.getBalance());
     }
+
+    @Test
+    void updateStatus_test(){
+        Account account = new Account();
+        int accountStatus;
+        account.setAccountNumber("938002-00-474782");
+        account.setOwnerName("정지호");
+        account.setBalance(44832L);
+
+        accountMapper.insert(account);
+
+        assertEquals("ACTIVE", accountMapper.findById(account.getId()).getStatus());
+
+        accountStatus = accountMapper.updateStatus(account.getId(),"CLOSED");
+        assertEquals(1, accountStatus);
+        assertEquals("CLOSED", accountMapper.findById(account.getId()).getStatus());
+
+        accountStatus = accountMapper.updateStatus(account.getId(),"SUSPENDED");
+        assertEquals(1, accountStatus);
+        assertEquals("SUSPENDED", accountMapper.findById(account.getId()).getStatus());
+
+        assertThrows(
+                DataIntegrityViolationException.class, ()
+                    -> accountMapper.updateStatus(account.getId(),"DELETED")
+        );
+
+
+    }
+
 
 }

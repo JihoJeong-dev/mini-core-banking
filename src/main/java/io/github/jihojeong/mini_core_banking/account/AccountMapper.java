@@ -9,6 +9,7 @@ public interface AccountMapper {
     Account findById(Long id);
     Account findByIdForUpdate(Long id);
     int updateBalance(@Param("accountId")  Long accountId, @Param("balance") Long balance);
+    int updateStatus(@Param("accountId")  Long accountId, @Param("status") String status);
     Long nextAccountSequence();
     Account findByAccountNumber(String accountNumber);
 }
