@@ -171,11 +171,109 @@ public class DepositWithdrawServiceTest {
                 IllegalStateException.class, ()
                         ->depositWithdrawService.depositService(accountA.getAccountNumber(),3000L)
         );
+    }
 
 
+    @Test
+    public void only_withdraw_test() {
+
+        Account updateAccount, updateAccount_2, afterWithdraw, afterTestAccount;
 
 
+        //입금 세팅
+        depositWithdrawService.depositService(accountA.getAccountNumber(),10000L);
+        updateAccount = accountMapper.findById(accountA.getId());
+        //입금 확인
+        assertEquals(10000L, updateAccount.getBalance());
 
+        //계좌 이상
+        assertThrows(
+                IllegalArgumentException.class, ()
+                        -> depositWithdrawService.withdrawService("000000-00-000000",3000L)
+        );
+
+        //출금액 음수
+        assertThrows(
+                IllegalArgumentException.class, ()
+                -> depositWithdrawService.withdrawService(updateAccount.getAccountNumber(),-1L)
+        );
+        //출금액 0
+        assertThrows(
+                IllegalArgumentException.class, ()
+                        -> depositWithdrawService.withdrawService(updateAccount.getAccountNumber(),0L)
+        );
+        //잔액 부족
+        assertThrows(
+                IllegalStateException.class, ()
+                        -> depositWithdrawService.withdrawService(updateAccount.getAccountNumber(),10001L)
+        );
+        //경곗값 확인
+        depositWithdrawService.withdrawService(updateAccount.getAccountNumber(),10000L);
+        updateAccount_2 =  accountMapper.findById(updateAccount.getId());
+        assertEquals(0L, updateAccount_2.getBalance());
+
+
+        //재 입금
+        depositWithdrawService.depositService(updateAccount_2.getAccountNumber(),10000L);
+
+        depositWithdrawService.withdrawService(updateAccount_2.getAccountNumber(),3000L);
+        afterWithdraw =  accountMapper.findById(updateAccount_2.getId());
+        assertEquals(7000L, afterWithdraw.getBalance());
+
+        //원장 확인 id 순)
+        List<Ledger> result;
+        result = ledgerMapper.findByAccountId(afterWithdraw.getId(),null);
+
+        assertEquals(4, result.size());
+
+        assertEquals("DEPOSIT", result.get(0).getType());
+        assertEquals(10000L, result.get(0).getAmount());
+        assertEquals(10000L, result.get(0).getBalanceAfter());
+
+        assertEquals("WITHDRAW", result.get(1).getType());
+        assertEquals(10000L, result.get(1).getAmount());
+        assertEquals(0L, result.get(1).getBalanceAfter());
+        assertNull(result.get(1).getCounterpartyAccountId());
+
+        assertEquals("DEPOSIT", result.get(2).getType());
+        assertEquals(10000L, result.get(2).getAmount());
+        assertEquals(10000L, result.get(2).getBalanceAfter());
+
+        assertEquals("WITHDRAW", result.get(3).getType());
+        assertEquals(3000L, result.get(3).getAmount());
+        assertEquals(7000L, result.get(3).getBalanceAfter());
+        assertNull(result.get(3).getCounterpartyAccountId());
+    }
+
+    @Test
+    public void no_active_status_withdraw_test() {
+
+        Account afterdeposit, suspendedUpdate, closedUpdate;
+
+        depositWithdrawService.depositService(accountA.getAccountNumber(),10000L);
+        afterdeposit = accountMapper.findById(accountA.getId());
+        assertEquals(10000L, afterdeposit.getBalance());
+
+        accountMapper.updateStatus(accountA.getId(),"SUSPENDED");
+        suspendedUpdate = accountMapper.findById(accountA.getId());
+        assertEquals("SUSPENDED", suspendedUpdate.getStatus());
+
+        assertThrows(
+                IllegalStateException.class, ()
+                        -> depositWithdrawService.withdrawService(suspendedUpdate.getAccountNumber(),10000L)
+        );
+
+        accountMapper.updateStatus(accountA.getId(),"CLOSED");
+        closedUpdate = accountMapper.findById(accountA.getId());
+        assertEquals("CLOSED", closedUpdate.getStatus());
+
+        assertThrows(
+                IllegalStateException.class, ()
+                        -> depositWithdrawService.withdrawService(closedUpdate.getAccountNumber(),10000L)
+        );
 
     }
+
+
+
 }
