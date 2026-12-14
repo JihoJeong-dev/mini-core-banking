@@ -145,4 +145,37 @@ public class DepositWithdrawServiceTest {
                 IllegalArgumentException.class, ()
                         -> depositWithdrawService.depositService("000000-00-000000", 1000L));
     }
+
+    @Test
+    public void no_active_status_deposit_test() {
+        Account updateAccount;
+
+        //SUSPENDED 케이스
+        accountMapper.updateStatus(accountA.getId(),"SUSPENDED");
+        updateAccount =  accountMapper.findById(accountA.getId());
+
+        assertEquals("SUSPENDED", updateAccount.getStatus());
+
+        assertThrows(
+                IllegalStateException.class, ()
+            ->depositWithdrawService.depositService(accountA.getAccountNumber(),3000L)
+        );
+
+        //CLOSED 케이스
+        accountMapper.updateStatus(accountA.getId(),"CLOSED");
+        updateAccount =  accountMapper.findById(accountA.getId());
+
+        assertEquals("CLOSED", updateAccount.getStatus());
+
+        assertThrows(
+                IllegalStateException.class, ()
+                        ->depositWithdrawService.depositService(accountA.getAccountNumber(),3000L)
+        );
+
+
+
+
+
+
+    }
 }

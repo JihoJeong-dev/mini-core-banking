@@ -26,12 +26,28 @@ public class DepositWithdrawService {
         }
 
         if (amount == null || amount <= 0) {
-            throw new IllegalArgumentException("입금액이 존재하지 않습니다");
+            throw new IllegalArgumentException("입금액은 0원보다 커야합니다");
         }
+
+
         //행 잠금
         Account afterLockAccount = accountMapper.findByIdForUpdate(account.getId());
         Long afterLockBalance = afterLockAccount.getBalance();
 
+        //계좌 상태 확인
+        String accountStatus = afterLockAccount.getStatus();
+        if (!accountStatus.equals("ACTIVE")) {
+            if (accountStatus.equals("SUSPENDED")) {
+                throw new IllegalStateException("거래 정지된 계좌입니다");
+            } else if (accountStatus.equals("CLOSED")) {
+                throw new IllegalStateException("해지된 계좌 입니다");
+            }
+            else {
+                throw new IllegalStateException("입금 할 수 없는 상태의 계좌 입니다.");
+            }
+        }
+
+        //잔액 변경
         Long sumAmount = amount + afterLockBalance;
         update = accountMapper.updateBalance(account.getId(), sumAmount);
 
