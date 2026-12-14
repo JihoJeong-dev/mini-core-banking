@@ -248,11 +248,11 @@ public class DepositWithdrawServiceTest {
     @Test
     public void no_active_status_withdraw_test() {
 
-        Account afterdeposit, suspendedUpdate, closedUpdate;
+        Account afterDeposit, suspendedUpdate, closedUpdate;
 
         depositWithdrawService.depositService(accountA.getAccountNumber(),10000L);
-        afterdeposit = accountMapper.findById(accountA.getId());
-        assertEquals(10000L, afterdeposit.getBalance());
+        afterDeposit = accountMapper.findById(accountA.getId());
+        assertEquals(10000L, afterDeposit.getBalance());
 
         accountMapper.updateStatus(accountA.getId(),"SUSPENDED");
         suspendedUpdate = accountMapper.findById(accountA.getId());
