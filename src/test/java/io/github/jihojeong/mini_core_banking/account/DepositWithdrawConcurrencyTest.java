@@ -2,7 +2,6 @@ package io.github.jihojeong.mini_core_banking.account;
 
 import io.github.jihojeong.mini_core_banking.ledger.Ledger;
 import io.github.jihojeong.mini_core_banking.ledger.LedgerMapper;
-import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,23 +10,21 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 @SpringBootTest
-public class DepositWithdrawConcurrencyTest implements Runnable {
+public class DepositWithdrawConcurrencyTest {
 
     @Autowired
     JdbcTemplate jdbcTemplate;
 
-    Account accountA, accountB;
+    Account accountA;
 
     //Mapper
     @Autowired
@@ -50,7 +47,6 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
         jdbcTemplate.update("DELETE from account");
 
         accountA = accountService.open("클로드");
-        accountB = accountService.open("정지호");
 
         Account afterA;
 
@@ -71,7 +67,7 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
         List<Thread> deposit = new ArrayList<>();
 
         CountDownLatch ready = new CountDownLatch(10);
-        CountDownLatch start = new CountDownLatch(10);
+        CountDownLatch done = new CountDownLatch(10);
 
         for (int i = 0; i < 10; i++) {
 
@@ -93,7 +89,7 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
                     errorList.add(e);
                 }
                 finally {
-                    start.countDown();
+                    done.countDown();
                 }
             }));
         }
@@ -102,7 +98,7 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
             thread.start();
         }
         try {
-            start.await();
+            done.await();
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
@@ -136,7 +132,7 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
 
         //스레드 동기화를 위한 Latch 변수
         CountDownLatch ready = new CountDownLatch(10);
-        CountDownLatch mainStart = new CountDownLatch(10);
+        CountDownLatch done = new CountDownLatch(10);
 
 
         for (int i = 0; i < 10; i++) {
@@ -156,8 +152,8 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
                     throw new RuntimeException(e);
                 }
                 finally {
-                    //스레드가 종료 되기전 메인latch 변수를 1씩 줄여가며 출금 스레드가 끝났다는걸 알림
-                    mainStart.countDown();
+                    //스레드가 종료 되기전 done latch를 1씩 줄여가며 출금 스레드가 끝났다는걸 알림
+                    done.countDown();
                 }
 
             }));
@@ -168,7 +164,7 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
         }
         try {
             //메인 스레드가 먼저 종료 되지 않기위해 await를 시킴 다른 스레드가종료 된 후 종료 되게 하기위해서
-            mainStart.await();
+            done.await();
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
@@ -184,10 +180,5 @@ public class DepositWithdrawConcurrencyTest implements Runnable {
         assertEquals(resultAccountA.getBalance(), resultLedger.get(resultLedger.size() - 1).getBalanceAfter());
         assertEquals(100000L - amounts.get(),  resultAccountA.getBalance());
         assertEquals(7, resultLedger.size());
-    }
-
-    @Override
-    public void run() {
-        System.out.println("입/출금 스레드 시작");
     }
 }
