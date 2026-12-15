@@ -107,7 +107,7 @@ public class DepositWithdrawService {
 
         Long afterAmount = accountBalance - amount;
         if (afterAmount < 0) {
-            throw new IllegalStateException("잔액이 부족합니다");
+            throw new InsufficientBalanceException("잔액이 부족합니다");
         }
 
         update = accountMapper.updateBalance(account.getId(), afterAmount);
@@ -132,3 +132,4 @@ public class DepositWithdrawService {
     }
 
 }
+
