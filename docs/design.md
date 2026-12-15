@@ -146,3 +146,6 @@ num  입금  계좌번호  금액  이후잔액  시간
     - 예외
         - 입력이 잘못됨(금액 0 이하·null, 없는 계좌) → `IllegalArgumentException`
         - 계좌 상태가 막음(ACTIVE 아님, 잔액 부족) → `IllegalStateException`
+- 2026-12-15: 잔액 부족 전용 예외 `InsufficientBalanceException` 추가 (`IllegalStateException`의 자식)
+    - 잔액 부족과 계좌 상태 문제가 같은 예외라 구분이 안 됐음
+    - 출금 동시성 테스트에서 실패가 잔액 부족 때문인지 확인해야 하고, 나중에 Controller 응답도 나눠야 함
