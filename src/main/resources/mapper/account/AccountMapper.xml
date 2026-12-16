@@ -33,7 +33,7 @@
     <select id="findByIdForUpdate" resultType="io.github.jihojeong.mini_core_banking.account.Account">
         SELECT id, account_number, owner_name, balance, status, created_at
         FROM account
-        WHERE id = #{id} FOR UPDATE
+        WHERE id = #{id} FOR UPDATE WAIT 3
     </select>
 
     <update id="updateBalance" >
