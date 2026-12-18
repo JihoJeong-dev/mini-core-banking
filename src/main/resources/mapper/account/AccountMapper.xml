@@ -5,24 +5,45 @@
 
 <mapper namespace="io.github.jihojeong.mini_core_banking.account.AccountMapper">
 
+    <!-- 계좌 개설 INSERT -->
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO account (account_number, owner_name, balance)
         VALUES (#{accountNumber}, #{ownerName}, #{balance})
     </insert>
 
+    <!-- id 로 찾기 -->
     <select id="findById" resultType="io.github.jihojeong.mini_core_banking.account.Account">
         SELECT id, account_number, owner_name, balance, status, created_at
         FROM account
         WHERE id = #{id}
     </select>
-    
+
+    <!-- 계좌번호 생성 시퀀스 -->
     <select id="nextAccountSequence" resultType="long" flushCache="true">
         SELECT account_number_seq.NEXTVAL FROM dual
     </select>
+
+    <!-- 계좌 번호로 찾기 -->
     <select id="findByAccountNumber" resultType="io.github.jihojeong.mini_core_banking.account.Account">
         SELECT id, account_number, owner_name, balance, status, created_at
         FROM account
         WHERE account_number = #{accountNumber}
     </select>
+    
+    <select id="findByIdForUpdate" resultType="io.github.jihojeong.mini_core_banking.account.Account">
+        SELECT id, account_number, owner_name, balance, status, created_at
+        FROM account
+        WHERE id = #{id} FOR UPDATE WAIT 3
+    </select>
+
+    <update id="updateBalance" >
+        UPDATE account SET balance = #{balance} WHERE id = #{accountId}
+    </update>
+
+    <update id="updateStatus" >
+        UPDATE account SET status = #{status} WHERE id = #{accountId}
+    </update>
+
+
 
 </mapper>
