@@ -216,3 +216,7 @@ num  입금  계좌번호  금액  이후잔액  시간
 
 **변경 이력**
 - 2026-12-19: 이체 구현, 테스트 전
+- 2026-12-21: 계좌번호 null 검사를 조회 전에 추가
+    - null을 그대로 조회하면 MyBatis(JdbcType OTHER)와 Oracle 드라이버 조합에서 ORA-17004 → 입력 잘못은 DB 가기 전에 막음
+- 2026-12-21: 기능 테스트(TransferServiceTest), 롤백 테스트(TransferRollbackTest) 완료
+    - 입금 원장 저장에서 실패해도 먼저 바뀐 출금 쪽 잔액·원장까지 롤백 확인
