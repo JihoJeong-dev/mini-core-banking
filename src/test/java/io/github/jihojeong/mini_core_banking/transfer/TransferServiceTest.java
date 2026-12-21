@@ -206,14 +206,16 @@ public class TransferServiceTest {
         senderAccount =  accountMapper.findById(accountA.getId());
         assertEquals("SUSPENDED",senderAccount.getStatus());
         //출금 계좌가 거래정지
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(
+                IllegalStateException.class, () ->
                 transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
         );
         accountMapper.updateStatus(senderAccount.getId(),"CLOSED");
         senderAccount =  accountMapper.findById(accountA.getId());
         assertEquals("CLOSED",senderAccount.getStatus());
         //출금 계좌가 해지된 계좌
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(
+                IllegalStateException.class, () ->
                 transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
         );
 
@@ -226,14 +228,16 @@ public class TransferServiceTest {
         receiverAccount =  accountMapper.findById(accountB.getId());
         assertEquals("SUSPENDED",receiverAccount.getStatus());
         //입금 계좌가 거래정지
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(
+                IllegalStateException.class, () ->
                 transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
         );
         accountMapper.updateStatus(accountB.getId(),"CLOSED");
         receiverAccount = accountMapper.findById(accountB.getId());
         assertEquals("CLOSED",receiverAccount.getStatus());
         //입금 계좌가 해지된 계좌
-        assertThrows(IllegalStateException.class, () ->
+        assertThrows(
+                IllegalStateException.class, () ->
                 transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
         );
 
