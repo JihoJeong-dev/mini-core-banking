@@ -23,6 +23,14 @@ public class TransferService {
 
         Account sender, receiver, afterLockSender, afterLockReceiver;
         Long senderBalance, receiverBalance;
+        //Oracle이 Mybatis 의 OTHER 값을 못받아서 NULL 검사를 미리 진행
+        if (senderAccountNumber == null) {
+            throw new IllegalArgumentException("출금계좌번호 형식이 잘못됐습니다.");
+        }
+
+        if (receiverAccountNumber == null) {
+            throw new IllegalArgumentException("입금계좌번호 형식이 잘못됐습니다.");
+        }
 
         sender = accountMapper.findByAccountNumber(senderAccountNumber);
         receiver = accountMapper.findByAccountNumber(receiverAccountNumber);
@@ -34,7 +42,6 @@ public class TransferService {
         if (sender == null) {
             throw new IllegalArgumentException("존재하지 않는 계좌번호 입니다.");
         }
-
         if (sender.getAccountNumber().equals(receiver.getAccountNumber())) {
             throw new IllegalArgumentException("자신의 계좌로 입금은 불가능합니다.");
         }
@@ -42,7 +49,6 @@ public class TransferService {
         if (amount == null || amount <= 0) {
             throw new IllegalArgumentException("이체액은 0원보다 커야합니다");
         }
-
         //sender, receiver에 락걸기
         if(sender.getId() < receiver.getId()) {
             afterLockSender = accountMapper.findByIdForUpdate(sender.getId());

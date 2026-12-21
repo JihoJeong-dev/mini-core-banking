@@ -1,9 +1,6 @@
 package io.github.jihojeong.mini_core_banking.transfer;
 
-import io.github.jihojeong.mini_core_banking.account.Account;
-import io.github.jihojeong.mini_core_banking.account.AccountMapper;
-import io.github.jihojeong.mini_core_banking.account.AccountService;
-import io.github.jihojeong.mini_core_banking.account.DepositWithdrawService;
+import io.github.jihojeong.mini_core_banking.account.*;
 import io.github.jihojeong.mini_core_banking.ledger.LedgerMapper;
 import io.github.jihojeong.mini_core_banking.ledger.Ledger;
 import org.junit.jupiter.api.BeforeEach;
@@ -92,6 +89,166 @@ public class TransferServiceTest {
         assertEquals(30000L, receiverResult.get(0).getAmount());
         assertEquals(80000L, receiverResult.get(0).getBalanceAfter());
         assertEquals(accountA.getId(), receiverResult.get(0).getCounterpartyAccountId());
+    }
+
+    @Test
+    public void invalid_amount_transfer_test() {
+
+        Account senderAccount, receiverAccount;
+        List<Ledger> senderResult, receiverResult;
+
+        //금액 0, 음수, null 입력
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 0L)
+        );
+
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), -1000L)
+        );
+
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), null)
+        );
+
+        senderAccount = accountMapper.findById(accountA.getId());
+        assertEquals(100000L, senderAccount.getBalance());
+
+        receiverAccount = accountMapper.findById(accountB.getId());
+        assertEquals(50000L, receiverAccount.getBalance());
+
+        senderResult = ledgerMapper.findByAccountId(accountA.getId(),"TRANSFER_OUT");
+        assertEquals(0, senderResult.size());
+
+        receiverResult = ledgerMapper.findByAccountId(accountB.getId(),"TRANSFER_IN");
+        assertEquals(0, receiverResult.size());
+
+    }
+
+    @Test
+    public void insufficient_balance_transfer_test() {
+
+        Account senderAccount, receiverAccount;
+        List<Ledger> senderResult, receiverResult;
+
+        //A계좌 잔액부족
+        assertThrows(InsufficientBalanceException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 110000L)
+        );
+
+        senderAccount = accountMapper.findById(accountA.getId());
+        assertEquals(100000L, senderAccount.getBalance());
+
+        receiverAccount = accountMapper.findById(accountB.getId());
+        assertEquals(50000L, receiverAccount.getBalance());
+
+        senderResult = ledgerMapper.findByAccountId(accountA.getId(),"TRANSFER_OUT");
+        assertEquals(0, senderResult.size());
+
+        receiverResult = ledgerMapper.findByAccountId(accountB.getId(),"TRANSFER_IN");
+        assertEquals(0, receiverResult.size());
+
+    }
+
+    @Test
+    public void invalid_account_transfer_test() {
+
+        Account senderAccount, receiverAccount;
+        List<Ledger> senderResult, receiverResult;
+
+        //존재하지 않는 출금 계좌
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService("000000-00-000000", accountB.getAccountNumber(), 10000L)
+        );
+        //존재하지 않는 입금 계좌
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), "000000-00-000000", 10000L)
+        );
+        //출금계좌에 null 값
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService(null, accountB.getAccountNumber(), 10000L)
+        );
+        //입금계좌에 null 값
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), null, 10000L)
+        );
+        //자신의 계좌로 이체
+        assertThrows(IllegalArgumentException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountA.getAccountNumber(), 10000L)
+        );
+
+        senderAccount = accountMapper.findById(accountA.getId());
+        assertEquals(100000L, senderAccount.getBalance());
+
+        receiverAccount = accountMapper.findById(accountB.getId());
+        assertEquals(50000L, receiverAccount.getBalance());
+
+        senderResult = ledgerMapper.findByAccountId(accountA.getId(),"TRANSFER_OUT");
+        assertEquals(0, senderResult.size());
+
+        receiverResult = ledgerMapper.findByAccountId(accountB.getId(),"TRANSFER_IN");
+        assertEquals(0, receiverResult.size());
+
+    }
+
+    @Test
+    public void no_active_status_transfer_test() {
+
+        Account senderAccount, receiverAccount;
+        List<Ledger> senderResult, receiverResult;
+
+        //DB에서 accountA 정보 받아오기
+        senderAccount =  accountMapper.findById(accountA.getId());
+
+        //계좌 상태에 따른 입금 처리 테스트를 위한 출금계좌(A) 상태 변경
+        assertEquals("ACTIVE",senderAccount.getStatus());
+        accountMapper.updateStatus(senderAccount.getId(),"SUSPENDED");
+
+        senderAccount =  accountMapper.findById(accountA.getId());
+        assertEquals("SUSPENDED",senderAccount.getStatus());
+        //출금 계좌가 거래정지
+        assertThrows(IllegalStateException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+        );
+        accountMapper.updateStatus(senderAccount.getId(),"CLOSED");
+        senderAccount =  accountMapper.findById(accountA.getId());
+        assertEquals("CLOSED",senderAccount.getStatus());
+        //출금 계좌가 해지된 계좌
+        assertThrows(IllegalStateException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+        );
+
+        //입금 계좌의 상태를 확인하기위해 상태변경
+        accountMapper.updateStatus(senderAccount.getId(),"ACTIVE");
+        senderAccount =  accountMapper.findById(accountA.getId());
+        assertEquals("ACTIVE",senderAccount.getStatus());
+        //입금계좌(B)의 상태를 변경
+        accountMapper.updateStatus(accountB.getId(),"SUSPENDED");
+        receiverAccount =  accountMapper.findById(accountB.getId());
+        assertEquals("SUSPENDED",receiverAccount.getStatus());
+        //입금 계좌가 거래정지
+        assertThrows(IllegalStateException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+        );
+        accountMapper.updateStatus(accountB.getId(),"CLOSED");
+        receiverAccount = accountMapper.findById(accountB.getId());
+        assertEquals("CLOSED",receiverAccount.getStatus());
+        //입금 계좌가 해지된 계좌
+        assertThrows(IllegalStateException.class, () ->
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+        );
+
+        senderAccount = accountMapper.findById(accountA.getId());
+        assertEquals(100000L, senderAccount.getBalance());
+
+        receiverAccount = accountMapper.findById(accountB.getId());
+        assertEquals(50000L, receiverAccount.getBalance());
+
+        senderResult = ledgerMapper.findByAccountId(accountA.getId(),"TRANSFER_OUT");
+        assertEquals(0, senderResult.size());
+
+        receiverResult = ledgerMapper.findByAccountId(accountB.getId(),"TRANSFER_IN");
+        assertEquals(0, receiverResult.size());
+
     }
 
 }
