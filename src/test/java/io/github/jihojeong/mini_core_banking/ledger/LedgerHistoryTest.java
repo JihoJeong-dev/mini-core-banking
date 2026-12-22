@@ -2,6 +2,8 @@ package io.github.jihojeong.mini_core_banking.ledger;
 
 import io.github.jihojeong.mini_core_banking.account.Account;
 import io.github.jihojeong.mini_core_banking.account.AccountService;
+import io.github.jihojeong.mini_core_banking.account.DepositWithdrawService;
+import io.github.jihojeong.mini_core_banking.transfer.TransferService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,10 @@ public class LedgerHistoryTest {
     //Service
     @Autowired
     AccountService accountService;
+    @Autowired
+    DepositWithdrawService depositWithdrawService;
+    @Autowired
+    TransferService transferService;
 
 
     @BeforeEach
@@ -55,7 +61,7 @@ public class LedgerHistoryTest {
         //예상 0분부터 9분까지
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
-                LocalDateTime.of(2026, 12, 1, 0, 10)
+                LocalDateTime.of(2026, 12, 1, 0, 10), null, null
         );
 
         assertEquals(10, testLedger.size());
@@ -70,7 +76,7 @@ public class LedgerHistoryTest {
         //예상 0분부터 19분까지
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 11, 1, 0, 0),
-                LocalDateTime.of(2027, 1, 1, 0, 10)
+                LocalDateTime.of(2027, 1, 1, 0, 10), null, null
         );
 
         assertEquals(20, testLedger.size());
@@ -85,7 +91,7 @@ public class LedgerHistoryTest {
         //예상 10분 부터 19분까지
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 10),
-                LocalDateTime.of(2026, 12, 1, 0, 20)
+                LocalDateTime.of(2026, 12, 1, 0, 20), null, null
         );
 
         assertEquals(10, testLedger.size());
@@ -116,7 +122,7 @@ public class LedgerHistoryTest {
 
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
-                LocalDateTime.of(2026, 12, 1, 0, 10)
+                LocalDateTime.of(2026, 12, 1, 0, 10), null, null
         );
 
         assertEquals(2, testLedger.size());
@@ -126,7 +132,7 @@ public class LedgerHistoryTest {
 
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
-                LocalDateTime.of(2026, 12, 1, 0, 31)
+                LocalDateTime.of(2026, 12, 1, 0, 31), null, null
         );
 
         assertEquals(22, testLedger.size());
@@ -135,7 +141,7 @@ public class LedgerHistoryTest {
 
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
-                LocalDateTime.of(2026, 12, 1, 0, 11)
+                LocalDateTime.of(2026, 12, 1, 0, 11), null, null
         );
 
         assertEquals(3, testLedger.size());
@@ -146,6 +152,56 @@ public class LedgerHistoryTest {
 
 
 
+
+    }
+
+    //입금, 출금 구분 조회 (이체 포함)
+    @Test
+    public void history_type_test() {
+
+        List<Ledger> testLedger;
+        //실제 거래는 지금 시각으로 찍히므로 앞뒤로 하루씩
+        LocalDateTime startTime = LocalDateTime.now().minusDays(1),
+                endTime = LocalDateTime.now().plusDays(1);
+
+        //A계좌에 10만원 입금
+        depositWithdrawService.depositService(accountA.getAccountNumber(),100000L);
+        //A계좌에서 5만원 출금
+        depositWithdrawService.withdrawService(accountA.getAccountNumber(),50000L);
+        //A->B 로 3만원 이체
+        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),30000L);
+        //B->A 로 2만원 이체
+        transferService.transferService(accountB.getAccountNumber(),accountA.getAccountNumber(),20000L);
+
+        //A 입금 확인 최근순 : 이체 입금 -> 입금
+        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,"DEPOSIT","TRANSFER_IN");
+        assertEquals(2, testLedger.size());
+        assertEquals("TRANSFER_IN", testLedger.get(0).getType());
+        assertEquals(40000L, testLedger.get(0).getBalanceAfter());
+        assertEquals("DEPOSIT", testLedger.get(1).getType());
+        assertEquals(100000L, testLedger.get(1).getBalanceAfter());
+
+        //A 출금 확인 최근순 : 이체 출금 -> 출금
+        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,"WITHDRAW","TRANSFER_OUT");
+        assertEquals(2, testLedger.size());
+        assertEquals("TRANSFER_OUT", testLedger.get(0).getType());
+        assertEquals(20000L, testLedger.get(0).getBalanceAfter());
+        assertEquals("WITHDRAW", testLedger.get(1).getType());
+        assertEquals(50000L, testLedger.get(1).getBalanceAfter());
+
+        //A 전체 확인
+        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null);
+        assertEquals(4, testLedger.size());
+
+        //B 입금 확인
+        testLedger = ledgerMapper.findByAccountDate(accountB.getId(), startTime,endTime,"DEPOSIT","TRANSFER_IN");
+        assertEquals(1, testLedger.size());
+        assertEquals(30000L, testLedger.get(0).getBalanceAfter());
+
+        //B 출금 확인
+        testLedger = ledgerMapper.findByAccountDate(accountB.getId(), startTime,endTime,"WITHDRAW","TRANSFER_OUT");
+        assertEquals(1, testLedger.size());
+        assertEquals(10000L, testLedger.get(0).getBalanceAfter());
 
     }
 
