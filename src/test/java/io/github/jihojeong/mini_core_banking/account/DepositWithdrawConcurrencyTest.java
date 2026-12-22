@@ -81,7 +81,6 @@ public class DepositWithdrawConcurrencyTest {
 
             Long value;
 
-
             value = ThreadLocalRandom.current().nextLong(1L, 2000L);
 
             amounts.add(value);

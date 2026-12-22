@@ -104,3 +104,35 @@ Oracle은 DDL을 실행할 때 앞의 변경을 자동으로 커밋하므로 INS
   테스트는 main과 test를 같이 올려서 전부 통과했기 때문에 증상이 없었다.
   앱을 실행하면 이 클래스들이 포함되지 않는다.
 - 해결: src/test/java에서 src/main/java로 옮기고 테스트 코드 통과
+---
+
+## 계좌번호에 null을 넣었는데 IllegalArgumentException이 아니라 MyBatisSystemException이 남 (2026-12-21)
+
+### 1. 정상 흐름
+이체 서비스에 계좌번호를 넘기면 `findByAccountNumber`로 계좌를 조회한다.
+→ MyBatis가 `#{accountNumber}` 자리에 값을 넣음 → Oracle이 SELECT 실행 → 계좌 또는 null 반환.
+없는 계좌면 `if (sender == null)`에서 `IllegalArgumentException`이 나야 한다.
+
+### 2. 오류가 난 곳
+`invalid_account_transfer_test`에서 보내는 계좌번호에 null을 넣은 `assertThrows`가 실패.
+기대는 `IllegalArgumentException`, 실제는 `MyBatisSystemException`.
+위치는 `TransferService.java:27` (조회 줄), 원인은 `ORA-17004: 열 유형이 부적합합니다`.
+
+### 3. 원인 찾은 과정
+- null이면 SQL에서 그냥 결과가 없을 거라고 생각했다.
+- if문 안에 print를 찍었더니 null이 출력됨 → if문까지는 들어가니까 예외 종류를 바꿔야 하나 생각
+- 그런데 그 null은 같은 테스트의 다른 assertThrows 에서 찍힌 것이었다. (이래서 테스트는 파트별로 해야함)
+  null을 넣은 호출은 27번째 줄에서 터져서 if문까지 오지 않았다.
+- 그래서 조회 전에 null 검사를 넣기로 함 → 처음에는 조회 아래에 넣어서 여전히 실패 → 조회 위로 올림
+
+### 4. 해결
+서비스 맨 처음(조회 전)에 계좌번호 null 검사를 넣고 `IllegalArgumentException`을 던진다.
+
+### 5. 이유
+- 에러는 SQL 실행이 아니라 그 전, 값을 넣는 단계(파라미터 바인딩)에서 났다.
+  MyBatis는 null의 타입을 몰라서 `JdbcType OTHER`로 넘기고, Oracle 드라이버는 이 타입을 받지 않는다.
+  → MyBatis 기본 설정(`jdbcTypeForNull` = OTHER)과 Oracle 드라이버의 조합 문제. MySQL, PostgreSQL 드라이버는 대체로 받아 줘서 0건이 나온다.
+  매퍼에서 타입(VARCHAR)을 지정하면 에러 없이 0건이 나온다.
+- null 계좌번호는 DB에 물어볼 필요 없이 잘못된 입력이다. DB까지 가서 터지면 원인이 묻힌 예외가 올라오고 예외 기준과도 안 맞다.
+  그래서 서비스 입구에서 먼저 막는다.
+- 서비스는 호출하는 쪽을 믿지 않는다. 요청에서 필드가 빠지면 null이 들어온다. Controller에서 막아도 서비스에서 한 번 더 막는다(여러 겹 방어).
