@@ -16,7 +16,7 @@ public interface LedgerMapper {
     //인자가 둘 이상이므로 Param을 사용해 인자 이름을 구분해준다
     List<Ledger> findByAccountDate(@Param("accountId") Long accountId, @Param("startDate") LocalDateTime startDate, @Param("endDate") LocalDateTime endDate,
                                    @Param("firstType") String firstType, @Param("secondType") String secondType,
-                                   @Param("row") Long row);
+                                   @Param("row") Long row,@Param("lastDate") LocalDateTime lastDate, @Param("lastId") Long lastId);
 
 
 

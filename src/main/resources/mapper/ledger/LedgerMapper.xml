@@ -30,6 +30,9 @@
         FROM ledger
         WHERE account_id = #{accountId}
         AND #{startDate} &lt;= created_at AND created_at &lt; #{endDate}
+        <if test="lastDate != null">
+            AND ((id &lt; #{lastId} AND created_at = #{lastDate}) OR (created_at &lt; #{lastDate}))
+        </if>
         <if test="firstType != null or secondType != null">
             AND type IN (#{firstType}, #{secondType})
         </if>
