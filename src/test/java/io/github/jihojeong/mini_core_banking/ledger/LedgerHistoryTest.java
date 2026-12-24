@@ -36,7 +36,6 @@ public class LedgerHistoryTest {
     @Autowired
     TransferService transferService;
 
-
     @BeforeEach
     public void setUp() {
 
@@ -57,7 +56,6 @@ public class LedgerHistoryTest {
             insertLedger(LocalDateTime.of(2026, 12, 1, 0, 0).plusMinutes(i));
         }
 
-        System.out.println("-----------------------첫번째 테스트-----------------------");
         //예상 0분부터 9분까지
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
@@ -68,11 +66,6 @@ public class LedgerHistoryTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 9), testLedger.get(0).getCreatedAt());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(testLedger.size() - 1).getCreatedAt());
 
-        for (Ledger ledger : testLedger) {
-            System.out.println("ID : " + ledger.getId() + " 계좌번호 : " + ledger.getAccountId() + " 시각 : " + ledger.getCreatedAt());
-        }
-
-        System.out.println("-----------------------두번째 테스트-----------------------");
         //예상 0분부터 19분까지
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 11, 1, 0, 0),
@@ -83,11 +76,6 @@ public class LedgerHistoryTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 19), testLedger.get(0).getCreatedAt());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(testLedger.size() - 1).getCreatedAt());
 
-        for (Ledger ledger : testLedger) {
-            System.out.println("ID : " + ledger.getId() + " 계좌번호 : " + ledger.getAccountId() + " 시각 : " + ledger.getCreatedAt());
-        }
-
-        System.out.println("-----------------------세번째 테스트-----------------------");
         //예상 10분 부터 19분까지
         testLedger = ledgerMapper.findByAccountDate(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 10),
@@ -97,12 +85,6 @@ public class LedgerHistoryTest {
         assertEquals(10, testLedger.size());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 19), testLedger.get(0).getCreatedAt());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 10), testLedger.get(testLedger.size() - 1).getCreatedAt());
-
-        for (Ledger ledger : testLedger) {
-            System.out.println("ID : " + ledger.getId() + " 계좌번호 : " + ledger.getAccountId() + " 시각 : " + ledger.getCreatedAt());
-        }
-
-
 
     }
 
@@ -147,11 +129,6 @@ public class LedgerHistoryTest {
         assertEquals(3, testLedger.size());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 10), testLedger.get(0).getCreatedAt());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(testLedger.size() - 1).getCreatedAt());
-
-
-
-
-
 
     }
 
@@ -253,26 +230,19 @@ public class LedgerHistoryTest {
 
         assertEquals(20, firstPage.size());
 
-        int i = 1;
         for (Ledger ledger : firstPage) {
-            System.out.println(i + "번째 : " + "ID : " + ledger.getId() + " 계좌번호 : " + ledger.getAccountId() + " 시각 : " + ledger.getCreatedAt());
             assertEquals(accountA.getId(), ledger.getAccountId());
-            i++;
         }
 
         assertEquals(LocalDateTime.of(2026, 12, 1, 23, 41), firstPage.get(firstPage.size() - 1).getCreatedAt());
 
-        System.out.println("-----------------------------첫번째 테스트 완료-----------------------------");
-        i = 1;
         secondPage = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,20L, firstPage.get(firstPage.size() - 1).getCreatedAt(), firstPage.get(firstPage.size() - 1).getId());
 
         assertEquals(20, secondPage.size());
         assertEquals(LocalDateTime.of(2026, 12, 1, 23, 21), secondPage.get(secondPage.size() - 1).getCreatedAt());
 
         for (Ledger ledger : secondPage) {
-            System.out.println(i + "번째 : " + "ID : " + ledger.getId() + " 계좌번호 : " + ledger.getAccountId() + " 시각 : " + ledger.getCreatedAt());
             assertEquals(accountA.getId(), ledger.getAccountId());
-            i++;
         }
 
     }
@@ -294,22 +264,16 @@ public class LedgerHistoryTest {
 
         assertEquals(20, firstPage.size());
 
-        int i = 1;
         for (Ledger ledger : firstPage) {
-            System.out.println(i + "번째 : " + "ID : " + ledger.getId() + " 계좌번호 : " + ledger.getAccountId() + " 시각 : " + ledger.getCreatedAt());
             assertEquals(accountA.getId(), ledger.getAccountId());
-            i++;
         }
 
         secondPage = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,20L, firstPage.get(firstPage.size() - 1).getCreatedAt(), firstPage.get(firstPage.size() - 1).getId());
 
         assertEquals(10, secondPage.size());
 
-        i = 1;
         for (Ledger ledger : secondPage) {
-            System.out.println(i + "번째 : " + "ID : " + ledger.getId() + " 계좌번호 : " + ledger.getAccountId() + " 시각 : " + ledger.getCreatedAt());
             assertEquals(accountA.getId(), ledger.getAccountId());
-            i++;
         }
 
     }
