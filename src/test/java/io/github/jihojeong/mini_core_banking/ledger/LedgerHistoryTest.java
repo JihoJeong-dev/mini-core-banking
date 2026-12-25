@@ -50,14 +50,14 @@ public class LedgerHistoryTest {
     @Test
     public void testFindByAccountDate() {
 
-        List<Ledger> testLedger;
+        List<LedgerHistory> testLedger;
 
         for (int i = 0; i < 20; i++) {
             insertLedger(LocalDateTime.of(2026, 12, 1, 0, 0).plusMinutes(i));
         }
 
         //예상 0분부터 9분까지
-        testLedger = ledgerMapper.findByAccountDate(
+        testLedger = ledgerMapper.findHistory(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
                 LocalDateTime.of(2026, 12, 1, 0, 10), null, null, 100L, null, null
         );
@@ -67,7 +67,7 @@ public class LedgerHistoryTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(testLedger.size() - 1).getCreatedAt());
 
         //예상 0분부터 19분까지
-        testLedger = ledgerMapper.findByAccountDate(
+        testLedger = ledgerMapper.findHistory(
                 accountA.getId(),LocalDateTime.of(2026, 11, 1, 0, 0),
                 LocalDateTime.of(2027, 1, 1, 0, 10), null, null, 100L, null, null
         );
@@ -77,7 +77,7 @@ public class LedgerHistoryTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(testLedger.size() - 1).getCreatedAt());
 
         //예상 10분 부터 19분까지
-        testLedger = ledgerMapper.findByAccountDate(
+        testLedger = ledgerMapper.findHistory(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 10),
                 LocalDateTime.of(2026, 12, 1, 0, 20), null, null, 100L, null, null
         );
@@ -92,7 +92,7 @@ public class LedgerHistoryTest {
     @Test
     public void same_time_order_test() {
 
-        List<Ledger> testLedger;
+        List<LedgerHistory> testLedger;
         LocalDateTime time = LocalDateTime.of(2026, 12, 1, 0, 0);
 
         insertLedger(time);
@@ -102,7 +102,7 @@ public class LedgerHistoryTest {
             insertLedger(LocalDateTime.of(2026, 12, 1, 0, 10).plusMinutes(i));
         }
 
-        testLedger = ledgerMapper.findByAccountDate(
+        testLedger = ledgerMapper.findHistory(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
                 LocalDateTime.of(2026, 12, 1, 0, 10), null, null, 100L, null, null
         );
@@ -112,7 +112,7 @@ public class LedgerHistoryTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(0).getCreatedAt());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(testLedger.size() - 1).getCreatedAt());
 
-        testLedger = ledgerMapper.findByAccountDate(
+        testLedger = ledgerMapper.findHistory(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
                 LocalDateTime.of(2026, 12, 1, 0, 31), null, null, 100L, null, null
         );
@@ -121,7 +121,7 @@ public class LedgerHistoryTest {
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 29), testLedger.get(0).getCreatedAt());
         assertEquals(LocalDateTime.of(2026, 12, 1, 0, 0), testLedger.get(testLedger.size() - 1).getCreatedAt());
 
-        testLedger = ledgerMapper.findByAccountDate(
+        testLedger = ledgerMapper.findHistory(
                 accountA.getId(),LocalDateTime.of(2026, 12, 1, 0, 0),
                 LocalDateTime.of(2026, 12, 1, 0, 11), null, null, 100L, null, null
         );
@@ -136,7 +136,7 @@ public class LedgerHistoryTest {
     @Test
     public void history_type_test() {
 
-        List<Ledger> testLedger;
+        List<LedgerHistory> testLedger;
         //실제 거래는 지금 시각으로 찍히므로 앞뒤로 하루씩
         LocalDateTime startTime = LocalDateTime.now().minusDays(1),
                 endTime = LocalDateTime.now().plusDays(1);
@@ -151,7 +151,7 @@ public class LedgerHistoryTest {
         transferService.transferService(accountB.getAccountNumber(),accountA.getAccountNumber(),20000L);
 
         //A 입금 확인 최근순 : 이체 입금 -> 입금
-        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,"DEPOSIT","TRANSFER_IN",100L, null, null);
+        testLedger = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,"DEPOSIT","TRANSFER_IN",100L, null, null);
         assertEquals(2, testLedger.size());
         assertEquals("TRANSFER_IN", testLedger.get(0).getType());
         assertEquals(40000L, testLedger.get(0).getBalanceAfter());
@@ -159,7 +159,7 @@ public class LedgerHistoryTest {
         assertEquals(100000L, testLedger.get(1).getBalanceAfter());
 
         //A 출금 확인 최근순 : 이체 출금 -> 출금
-        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,"WITHDRAW","TRANSFER_OUT",100L, null, null);
+        testLedger = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,"WITHDRAW","TRANSFER_OUT",100L, null, null);
         assertEquals(2, testLedger.size());
         assertEquals("TRANSFER_OUT", testLedger.get(0).getType());
         assertEquals(20000L, testLedger.get(0).getBalanceAfter());
@@ -167,16 +167,16 @@ public class LedgerHistoryTest {
         assertEquals(50000L, testLedger.get(1).getBalanceAfter());
 
         //A 전체 확인
-        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,100L, null, null);
+        testLedger = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,100L, null, null);
         assertEquals(4, testLedger.size());
 
         //B 입금 확인
-        testLedger = ledgerMapper.findByAccountDate(accountB.getId(), startTime,endTime,"DEPOSIT","TRANSFER_IN",100L, null, null);
+        testLedger = ledgerMapper.findHistory(accountB.getId(), startTime,endTime,"DEPOSIT","TRANSFER_IN",100L, null, null);
         assertEquals(1, testLedger.size());
         assertEquals(30000L, testLedger.get(0).getBalanceAfter());
 
         //B 출금 확인
-        testLedger = ledgerMapper.findByAccountDate(accountB.getId(), startTime,endTime,"WITHDRAW","TRANSFER_OUT",100L, null, null);
+        testLedger = ledgerMapper.findHistory(accountB.getId(), startTime,endTime,"WITHDRAW","TRANSFER_OUT",100L, null, null);
         assertEquals(1, testLedger.size());
         assertEquals(10000L, testLedger.get(0).getBalanceAfter());
 
@@ -186,7 +186,7 @@ public class LedgerHistoryTest {
     @Test
     public void history_row_test() {
 
-        List<Ledger> testLedger;
+        List<LedgerHistory> testLedger;
 
         LocalDateTime startTime = LocalDateTime.now().minusDays(1),
                 endTime = LocalDateTime.now().plusDays(1);
@@ -195,15 +195,15 @@ public class LedgerHistoryTest {
             depositWithdrawService.depositService(accountA.getAccountNumber(),10000L);
         }
 
-        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,101L, null, null);
+        testLedger = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,101L, null, null);
         assertTrue(testLedger.get(0).getId() > testLedger.get(1).getId());
         assertEquals(101, testLedger.size());
 
-        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,200L, null, null);
+        testLedger = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,200L, null, null);
         assertTrue(testLedger.get(0).getId() > testLedger.get(1).getId());
         assertEquals(101, testLedger.size());
 
-        testLedger = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,21L, null, null);
+        testLedger = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,21L, null, null);
         assertTrue(testLedger.get(0).getId() > testLedger.get(1).getId());
         assertEquals(21, testLedger.size());
 
@@ -215,7 +215,7 @@ public class LedgerHistoryTest {
     @Test
     public void history_cursor_test() {
 
-        List<Ledger> firstPage, secondPage;
+        List<LedgerHistory> firstPage, secondPage;
 
         LocalDateTime startTime = LocalDateTime.of(2026, 12, 1, 0, 0),
                 endTime = LocalDateTime.of(2026, 12, 25, 0, 0);
@@ -226,22 +226,22 @@ public class LedgerHistoryTest {
         //B 거래 하나 (A 다음 화면에 나오면 안 됨)
         insertLedger(accountB, LocalDateTime.of(2026, 12, 1, 23, 30));
 
-        firstPage = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,20L, null, null);
+        firstPage = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,20L, null, null);
 
         assertEquals(20, firstPage.size());
 
-        for (Ledger ledger : firstPage) {
+        for (LedgerHistory ledger : firstPage) {
             assertEquals(accountA.getId(), ledger.getAccountId());
         }
 
         assertEquals(LocalDateTime.of(2026, 12, 1, 23, 41), firstPage.get(firstPage.size() - 1).getCreatedAt());
 
-        secondPage = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,20L, firstPage.get(firstPage.size() - 1).getCreatedAt(), firstPage.get(firstPage.size() - 1).getId());
+        secondPage = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,20L, firstPage.get(firstPage.size() - 1).getCreatedAt(), firstPage.get(firstPage.size() - 1).getId());
 
         assertEquals(20, secondPage.size());
         assertEquals(LocalDateTime.of(2026, 12, 1, 23, 21), secondPage.get(secondPage.size() - 1).getCreatedAt());
 
-        for (Ledger ledger : secondPage) {
+        for (LedgerHistory ledger : secondPage) {
             assertEquals(accountA.getId(), ledger.getAccountId());
         }
 
@@ -251,7 +251,7 @@ public class LedgerHistoryTest {
     @Test
     public void same_time_cursor_test() {
 
-        List<Ledger> firstPage, secondPage;
+        List<LedgerHistory> firstPage, secondPage;
 
         LocalDateTime startTime = LocalDateTime.of(2026, 12, 1, 0, 0),
                 endTime = LocalDateTime.of(2026, 12, 2, 0, 0);
@@ -260,22 +260,64 @@ public class LedgerHistoryTest {
             insertLedger(LocalDateTime.of(2026, 12, 1, 0, 50));
         }
 
-        firstPage = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,20L, null, null);
+        firstPage = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,20L, null, null);
 
         assertEquals(20, firstPage.size());
 
-        for (Ledger ledger : firstPage) {
+        for (LedgerHistory ledger : firstPage) {
             assertEquals(accountA.getId(), ledger.getAccountId());
         }
 
-        secondPage = ledgerMapper.findByAccountDate(accountA.getId(), startTime,endTime,null,null,20L, firstPage.get(firstPage.size() - 1).getCreatedAt(), firstPage.get(firstPage.size() - 1).getId());
+        secondPage = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,20L, firstPage.get(firstPage.size() - 1).getCreatedAt(), firstPage.get(firstPage.size() - 1).getId());
 
         assertEquals(10, secondPage.size());
 
-        for (Ledger ledger : secondPage) {
+        for (LedgerHistory ledger : secondPage) {
             assertEquals(accountA.getId(), ledger.getAccountId());
         }
 
+    }
+
+    //상대 이름, 계좌번호 (입금, 출금은 상대 없음)
+    @Test
+    public void history_counterparty_test() {
+
+        List<LedgerHistory> historyA, historyB;
+
+        //실제 거래는 지금 시각으로 찍히므로 앞뒤로 하루씩
+        LocalDateTime startTime = LocalDateTime.now().minusDays(1),
+                endTime = LocalDateTime.now().plusDays(1);
+
+        depositWithdrawService.depositService(accountA.getAccountNumber(),500000L);
+        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),300000L);
+
+        historyA =  ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,20L, null, null);
+        historyB =  ledgerMapper.findHistory(accountB.getId(), startTime,endTime,null,null,20L, null, null);
+
+        assertEquals(accountB.getAccountNumber(), historyA.get(0).getCounterpartyAccountNumber());
+        assertEquals(accountB.getOwnerName(), historyA.get(0).getCounterpartyName());
+        assertNull(historyA.get(1).getCounterpartyAccountNumber());
+        assertNull(historyA.get(1).getCounterpartyName());
+
+        printHistory(historyA);
+        printHistory(historyB);
+
+        assertEquals(accountA.getAccountNumber(), historyB.get(0).getCounterpartyAccountNumber());
+        assertEquals(accountA.getOwnerName(),historyB.get(0).getCounterpartyName());
+
+
+
+
+
+    }
+
+    //거래내역 출력
+    private void printHistory(List<LedgerHistory> histories) {
+        for (LedgerHistory h : histories) {
+            System.out.println(h.getId() + " / " + h.getCreatedAt() + " / " + h.getType()
+                    + " / " + h.getAmount() + " / " + h.getBalanceAfter()
+                    + " / " + h.getCounterpartyName() + " / " + h.getCounterpartyAccountNumber());
+        }
     }
 
     //원하는 시각으로 A 입금 원장 한 줄 넣기

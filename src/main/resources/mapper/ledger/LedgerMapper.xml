@@ -25,18 +25,20 @@
         ORDER BY created_at ASC, id ASC
     </select>
 
-    <select id="findByAccountDate" resultType="io.github.jihojeong.mini_core_banking.ledger.Ledger">
-        SELECT id, transaction_no, account_id, type, amount, balance_after,counterparty_account_id,created_at
+    <select id="findHistory" resultType="io.github.jihojeong.mini_core_banking.ledger.LedgerHistory">
+        SELECT ledger.id, transaction_no, account_id, type, amount, balance_after,counterparty_account_id, ledger.created_at,
+        counter.owner_name AS counterparty_name, counter.account_number AS counterparty_account_number
         FROM ledger
+        LEFT JOIN account counter ON ledger.counterparty_account_id = counter.id
         WHERE account_id = #{accountId}
-        AND #{startDate} &lt;= created_at AND created_at &lt; #{endDate}
+        AND #{startDate} &lt;= ledger.created_at AND ledger.created_at &lt; #{endDate}
         <if test="lastDate != null">
-            AND ((id &lt; #{lastId} AND created_at = #{lastDate}) OR (created_at &lt; #{lastDate}))
+            AND ((ledger.id &lt; #{lastId} AND ledger.created_at = #{lastDate}) OR (ledger.created_at &lt; #{lastDate}))
         </if>
         <if test="firstType != null or secondType != null">
             AND type IN (#{firstType}, #{secondType})
         </if>
-        ORDER BY created_at DESC, id DESC
+        ORDER BY ledger.created_at DESC, ledger.id DESC
         FETCH FIRST #{row} ROWS ONLY
     </select>
 
