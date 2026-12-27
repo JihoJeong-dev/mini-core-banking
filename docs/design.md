@@ -313,3 +313,7 @@ num  입금  계좌번호  금액  이후잔액  시간
 
 **변경 이력**
 - 2026-12-27: 쿼리 작성, 구현 중
+- 2026-12-27: 구현, 테스트(TransferStressTest, ReconciliationServiceTest) 완료
+    - 랜덤 이체 1만 건, 10만 건 뒤 불일치 0건
+    - 이체 원장 삭제, `balance_after` 변경, 입금 `amount` 변경으로 세 대사가 각각 찾는지 확인. 2번과 3번은 서로 못 잡는 것을 잡는다
+    - 마지막 원장은 `id IN (SELECT MAX(id) ...)` 대신 `ROW_NUMBER`로 찾는다. 통계가 옛날 것일 때 쿼리가 끝나지 않았다 ([troubleshooting.md](note/troubleshooting.md))
