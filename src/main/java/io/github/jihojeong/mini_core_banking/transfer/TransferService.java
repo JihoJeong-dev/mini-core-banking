@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class TransferService {
 
@@ -25,7 +27,8 @@ public class TransferService {
     public TransferLedger transferService(String senderAccountNumber, String receiverAccountNumber, Long amount, String idempotencyKey) {
 
         Account sender, receiver, afterLockSender, afterLockReceiver;
-        Long senderBalance, receiverBalance;
+        Long senderBalance, receiverBalance, firstTransactionNo;
+
         //Oracle이 Mybatis 의 OTHER 값을 못받아서 NULL 검사를 미리 진행
         if (senderAccountNumber == null) {
             throw new IllegalArgumentException("출금계좌번호 형식이 잘못됐습니다.");
@@ -56,6 +59,27 @@ public class TransferService {
         if (amount == null || amount <= 0) {
             throw new IllegalArgumentException("이체액은 0원보다 커야합니다");
         }
+
+        firstTransactionNo = transferIdempotencyMapper.findTransactionNo(idempotencyKey);
+
+        if(firstTransactionNo != null) {
+
+            List<Ledger> ledger;
+
+            ledger = ledgerMapper.findByTransactionNo(firstTransactionNo);
+
+            TransferLedger transferLedger;
+
+            if (ledger.get(0).getType().equals("TRANSFER_IN")) {
+                transferLedger = new TransferLedger(ledger.get(1), ledger.get(0));
+            }
+            else {
+                transferLedger = new TransferLedger(ledger.get(0), ledger.get(1));
+            }
+            return transferLedger;
+        }
+
+
         //sender, receiver에 락걸기
         if(sender.getId() < receiver.getId()) {
             afterLockSender = accountMapper.findByIdForUpdate(sender.getId());
@@ -110,13 +134,9 @@ public class TransferService {
 
         Long noSeq = ledgerMapper.nextTransactionNoSeq();
 
-        //
-        if(transferIdempotencyMapper.findTransactionNo(idempotencyKey) != null) {
-            throw new IllegalStateException("이미 이체가 완료됐습니다.");
-        }
-        else {
-            transferIdempotencyMapper.insert(idempotencyKey, noSeq);
-        }
+        //멱등키 넣기
+        transferIdempotencyMapper.insert(idempotencyKey, noSeq);
+
 
         //sender 원장 생성
         senderLedger.setAccountId(afterLockSender.getId());

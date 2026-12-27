@@ -18,6 +18,6 @@ public interface LedgerMapper {
                                    @Param("firstType") String firstType, @Param("secondType") String secondType,
                                    @Param("row") Long row,@Param("lastDate") LocalDateTime lastDate, @Param("lastId") Long lastId);
 
-
+    List<Ledger> findByTransactionNo(Long transactionNo);
 
 }

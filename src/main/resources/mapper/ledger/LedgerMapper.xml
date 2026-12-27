@@ -42,5 +42,12 @@
         FETCH FIRST #{row} ROWS ONLY
     </select>
 
+    <select id="findByTransactionNo" resultType="io.github.jihojeong.mini_core_banking.ledger.Ledger">
+        SELECT id, transaction_no, account_id, type, amount, balance_after,counterparty_account_id, created_at
+        FROM ledger
+        WHERE transaction_no = #{transactionNo}
+    </select>
+
+
 </mapper>
 
