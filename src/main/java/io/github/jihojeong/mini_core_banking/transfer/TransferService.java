@@ -60,6 +60,17 @@ public class TransferService {
             throw new IllegalArgumentException("이체액은 0원보다 커야합니다");
         }
 
+        //sender, receiver에 락걸기
+        if(sender.getId() < receiver.getId()) {
+            afterLockSender = accountMapper.findByIdForUpdate(sender.getId());
+            afterLockReceiver = accountMapper.findByIdForUpdate(receiver.getId());
+        }
+        else {
+            afterLockReceiver=  accountMapper.findByIdForUpdate(receiver.getId());
+            afterLockSender = accountMapper.findByIdForUpdate(sender.getId());
+        }
+
+        //멱등키 체크
         firstTransactionNo = transferIdempotencyMapper.findTransactionNo(idempotencyKey);
 
         if(firstTransactionNo != null) {
@@ -79,16 +90,6 @@ public class TransferService {
             return transferLedger;
         }
 
-
-        //sender, receiver에 락걸기
-        if(sender.getId() < receiver.getId()) {
-            afterLockSender = accountMapper.findByIdForUpdate(sender.getId());
-            afterLockReceiver = accountMapper.findByIdForUpdate(receiver.getId());
-        }
-        else {
-            afterLockReceiver=  accountMapper.findByIdForUpdate(receiver.getId());
-            afterLockSender = accountMapper.findByIdForUpdate(sender.getId());
-        }
 
         String senderStatus = afterLockSender.getStatus();
         String receiverStatus = afterLockReceiver.getStatus();
