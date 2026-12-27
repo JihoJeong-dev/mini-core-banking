@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.github.jihojeong.mini_core_banking.reconciliation.ReconciliationMapper">
+
+    <!-- 1. 짝이 안 맞는 이체 -->
+    <select id="findTransferMismatch" resultType="io.github.jihojeong.mini_core_banking.reconciliation.TransferMismatch">
+        SELECT transaction_no, COUNT(*) AS ledgerCount, SUM(CASE WHEN type = 'TRANSFER_IN' THEN amount ELSE -amount END) AS difference
+        FROM ledger
+        WHERE type IN ('TRANSFER_IN', 'TRANSFER_OUT')
+        GROUP BY transaction_no
+        HAVING COUNT(*) != 2 OR SUM(CASE WHEN type = 'TRANSFER_IN' THEN amount ELSE -amount END) != 0
+    </select>
+    <!-- 2. 잔액 != 마지막 원장의 balance_after -->
+    <select id="findLastBalanceMismatch" resultType="io.github.jihojeong.mini_core_banking.reconciliation.BalanceMismatch">
+        SELECT a.id AS accountId, a.balance, l.balance_after AS ledgerBalance
+        FROM account a
+        JOIN (SELECT account_id, balance_after, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY id DESC) rn FROM ledger) l ON l.account_id = a.id
+        WHERE l.rn = 1 AND a.balance != l.balance_after
+    </select>
+    <!-- 3. 잔액 != 원장을 전부 더하고 뺀 값 -->
+    <select id="findSumBalanceMismatch" resultType="io.github.jihojeong.mini_core_banking.reconciliation.BalanceMismatch">
+        SELECT ledger.account_id, SUM(CASE WHEN ledger.type IN ('TRANSFER_IN', 'DEPOSIT') THEN ledger.amount ELSE -ledger.amount END) AS ledgerBalance, account.balance
+        FROM ledger
+        JOIN account ON ledger.account_id = account.id
+        GROUP BY ledger.account_id, account.balance
+        HAVING SUM(CASE WHEN ledger.type IN ('TRANSFER_IN', 'DEPOSIT') THEN ledger.amount ELSE -ledger.amount END) != account.balance
+    </select>
+
+</mapper>
