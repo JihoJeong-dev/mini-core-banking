@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -62,7 +63,7 @@ public class TransferServiceTest {
         List<Ledger> senderResult, receiverResult;
 
         //A -> B 30000 이체
-        transferLedger = transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 30000L);
+        transferLedger = transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 30000L, UUID.randomUUID().toString());
 
         //잔액
         assertEquals(70000L, accountMapper.findById(accountA.getId()).getBalance());
@@ -99,15 +100,15 @@ public class TransferServiceTest {
 
         //금액 0, 음수, null 입력
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 0L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 0L, UUID.randomUUID().toString())
         );
 
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), -1000L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), -1000L, UUID.randomUUID().toString())
         );
 
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), null)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), null, UUID.randomUUID().toString())
         );
 
         senderAccount = accountMapper.findById(accountA.getId());
@@ -132,7 +133,7 @@ public class TransferServiceTest {
 
         //A계좌 잔액부족
         assertThrows(InsufficientBalanceException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 110000L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 110000L, UUID.randomUUID().toString())
         );
 
         senderAccount = accountMapper.findById(accountA.getId());
@@ -157,23 +158,23 @@ public class TransferServiceTest {
 
         //존재하지 않는 출금 계좌
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService("000000-00-000000", accountB.getAccountNumber(), 10000L)
+                transferService.transferService("000000-00-000000", accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
         //존재하지 않는 입금 계좌
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), "000000-00-000000", 10000L)
+                transferService.transferService(accountA.getAccountNumber(), "000000-00-000000", 10000L, UUID.randomUUID().toString())
         );
         //출금계좌에 null 값
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService(null, accountB.getAccountNumber(), 10000L)
+                transferService.transferService(null, accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
         //입금계좌에 null 값
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), null, 10000L)
+                transferService.transferService(accountA.getAccountNumber(), null, 10000L, UUID.randomUUID().toString())
         );
         //자신의 계좌로 이체
         assertThrows(IllegalArgumentException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountA.getAccountNumber(), 10000L)
+                transferService.transferService(accountA.getAccountNumber(), accountA.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
 
         senderAccount = accountMapper.findById(accountA.getId());
@@ -208,7 +209,7 @@ public class TransferServiceTest {
         //출금 계좌가 거래정지
         assertThrows(
                 IllegalStateException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
         accountMapper.updateStatus(senderAccount.getId(),"CLOSED");
         senderAccount =  accountMapper.findById(accountA.getId());
@@ -216,7 +217,7 @@ public class TransferServiceTest {
         //출금 계좌가 해지된 계좌
         assertThrows(
                 IllegalStateException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
 
         //입금 계좌의 상태를 확인하기위해 상태변경
@@ -230,7 +231,7 @@ public class TransferServiceTest {
         //입금 계좌가 거래정지
         assertThrows(
                 IllegalStateException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
         accountMapper.updateStatus(accountB.getId(),"CLOSED");
         receiverAccount = accountMapper.findById(accountB.getId());
@@ -238,7 +239,7 @@ public class TransferServiceTest {
         //입금 계좌가 해지된 계좌
         assertThrows(
                 IllegalStateException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
 
         senderAccount = accountMapper.findById(accountA.getId());

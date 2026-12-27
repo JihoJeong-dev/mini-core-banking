@@ -7,6 +7,7 @@ import io.github.jihojeong.mini_core_banking.account.DepositWithdrawService;
 import io.github.jihojeong.mini_core_banking.ledger.Ledger;
 import io.github.jihojeong.mini_core_banking.ledger.LedgerMapper;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -92,7 +94,7 @@ public class TransferConcurrencyTest {
                 ready.countDown();
                 try {
                     ready.await();
-                    transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), value);
+                    transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), value, UUID.randomUUID().toString());
                 } catch (InterruptedException e) {
                     errorList.add(e);
                     // await 중 인터럽트되면 예외가 던져지면서 인터럽트 상태가 지워짐
@@ -119,7 +121,7 @@ public class TransferConcurrencyTest {
                 ready.countDown();
                 try {
                     ready.await();
-                    transferService.transferService(accountB.getAccountNumber(), accountA.getAccountNumber(), value);
+                    transferService.transferService(accountB.getAccountNumber(), accountA.getAccountNumber(), value, UUID.randomUUID().toString());
                 } catch (InterruptedException e) {
                     errorList.add(e);
                     // await 중 인터럽트되면 예외가 던져지면서 인터럽트 상태가 지워짐
@@ -174,4 +176,60 @@ public class TransferConcurrencyTest {
 
     }
 
+    //같은 키 10개 동시에 보내기
+    @Test
+    public void same_key_concurrency_test() {
+
+        ConcurrentLinkedQueue<Exception> errorList = new ConcurrentLinkedQueue<>();
+
+        List<Thread> transfer = new ArrayList<>();
+
+        String idempotencyKey = UUID.randomUUID().toString();
+
+        Account afterTransfer;
+
+        CountDownLatch ready = new CountDownLatch(10);
+        CountDownLatch done = new CountDownLatch(10);
+
+        for (int i = 0; i < 10; i++) {
+
+            transfer.add(new Thread(() -> {
+
+                ready.countDown();
+                try {
+                    ready.await();
+                    //이체
+                    transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),1000L,idempotencyKey);
+
+                } catch (InterruptedException e) {
+                    errorList.add(e);
+                    Thread.currentThread().interrupt();
+                } catch (RuntimeException e) {
+                    // 이체 실패 기록
+                    errorList.add(e);
+                } finally {
+                    done.countDown();
+                }
+            }));
+        }
+
+        for (Thread thread : transfer) {
+            thread.start();
+        }
+        try {
+            assertTrue(done.await(5, TimeUnit.SECONDS), "5초 안에 모든 스레드가 끝나지 않음");
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        } finally {
+            //이체 실패 출력
+            System.out.println("실패 " + errorList.size() + "건");
+            for (Exception e : errorList) {
+                System.out.println(e);
+            }
+        }
+        afterTransfer =  accountMapper.findById(accountA.getId());
+        assertEquals(99000L, afterTransfer.getBalance());
+        assertEquals(0, errorList.size());
+
+    }
 }

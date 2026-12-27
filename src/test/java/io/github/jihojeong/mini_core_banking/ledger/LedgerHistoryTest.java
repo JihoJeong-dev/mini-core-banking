@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -146,9 +147,9 @@ public class LedgerHistoryTest {
         //A계좌에서 5만원 출금
         depositWithdrawService.withdrawService(accountA.getAccountNumber(),50000L);
         //A->B 로 3만원 이체
-        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),30000L);
+        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),30000L, UUID.randomUUID().toString());
         //B->A 로 2만원 이체
-        transferService.transferService(accountB.getAccountNumber(),accountA.getAccountNumber(),20000L);
+        transferService.transferService(accountB.getAccountNumber(),accountA.getAccountNumber(),20000L, UUID.randomUUID().toString());
 
         //A 입금 확인 최근순 : 이체 입금 -> 입금
         testLedger = ledgerMapper.findHistory(accountA.getId(), startTime,endTime,"DEPOSIT","TRANSFER_IN",100L, null, null);
@@ -289,7 +290,7 @@ public class LedgerHistoryTest {
                 endTime = LocalDateTime.now().plusDays(1);
 
         depositWithdrawService.depositService(accountA.getAccountNumber(),500000L);
-        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),300000L);
+        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),300000L, UUID.randomUUID().toString());
 
         historyA =  ledgerMapper.findHistory(accountA.getId(), startTime,endTime,null,null,20L, null, null);
         historyB =  ledgerMapper.findHistory(accountB.getId(), startTime,endTime,null,null,20L, null, null);
