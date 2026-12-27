@@ -36,5 +36,6 @@
 ## 문서
 - [기획서](docs/기획서.md)
 - [설계 결정 기록](docs/design.md)
+- [테이블 정의서](docs/테이블정의서.md)
 - [트러블슈팅](docs/note/troubleshooting.md)
 - [개발일지](docs/devlog)
