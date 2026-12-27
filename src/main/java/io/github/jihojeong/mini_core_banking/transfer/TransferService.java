@@ -87,6 +87,15 @@ public class TransferService {
             else {
                 transferLedger = new TransferLedger(ledger.get(0), ledger.get(1));
             }
+
+            //같은 요청이 아닌것을 거르기위함
+            if(!transferLedger.getReceiver().getAccountId().equals(receiver.getId()) ||
+                    !transferLedger.getSender().getAccountId().equals(sender.getId()) ||
+                        !transferLedger.getReceiver().getAmount().equals(amount)) {
+                throw new IllegalArgumentException("이미 다른 이체에 사용된 멱등키입니다.");
+            }
+
+
             return transferLedger;
         }
 

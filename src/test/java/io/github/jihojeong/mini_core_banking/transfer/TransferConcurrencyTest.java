@@ -229,6 +229,7 @@ public class TransferConcurrencyTest {
         }
         afterTransfer =  accountMapper.findById(accountA.getId());
         assertEquals(99000L, afterTransfer.getBalance());
+        assertEquals(0, errorList.size());
 
     }
 }

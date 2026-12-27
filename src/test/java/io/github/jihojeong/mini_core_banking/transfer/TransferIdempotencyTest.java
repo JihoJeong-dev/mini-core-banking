@@ -22,6 +22,7 @@ public class TransferIdempotencyTest {
 
     Account accountA;
     Account accountB;
+    Account accountC;
 
     //Mapper
     @Autowired
@@ -48,6 +49,7 @@ public class TransferIdempotencyTest {
 
         accountA = accountService.open("클로드");
         accountB = accountService.open("지호");
+        accountC = accountService.open("브라우니");
 
         depositWithdrawService.depositService(accountA.getAccountNumber(), 100000L);
         depositWithdrawService.depositService(accountB.getAccountNumber(), 50000L);
@@ -125,5 +127,32 @@ public class TransferIdempotencyTest {
         assertThrows(IllegalArgumentException.class, () -> {
             transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 20000L,null);
         });
+    }
+
+    //같은 키, 다른 내용
+    @Test
+    public void same_key_different_request_test() {
+        String idempotencyKey = UUID.randomUUID().toString();
+
+        Account afterService;
+
+        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 20000L,idempotencyKey);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 50000L,idempotencyKey);
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            transferService.transferService(accountC.getAccountNumber(),accountB.getAccountNumber(), 20000L,idempotencyKey);
+        });
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            transferService.transferService(accountA.getAccountNumber(),accountC.getAccountNumber(), 20000L,idempotencyKey);
+        });
+
+        afterService = accountMapper.findByAccountNumber(accountA.getAccountNumber());
+
+        assertEquals(80000L, accountMapper.findById(afterService.getId()).getBalance());
+
     }
 }
