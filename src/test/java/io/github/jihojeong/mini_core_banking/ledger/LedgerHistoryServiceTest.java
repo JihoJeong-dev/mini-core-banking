@@ -13,6 +13,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
@@ -209,9 +211,9 @@ public class LedgerHistoryServiceTest {
         insertLedger(LocalDateTime.of(2026, 12, 1, 0, 0).plusMinutes(4), accountB, "WITHDRAW");
 
         //A -> B 2번, B -> A 1번 (횟수가 같으면 이체 방향이 바뀌어도 건수가 똑같음)
-        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),10000L);
-        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),10000L);
-        transferService.transferService(accountB.getAccountNumber(),accountA.getAccountNumber(),10000L);
+        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),10000L, UUID.randomUUID().toString());
+        transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(),10000L, UUID.randomUUID().toString());
+        transferService.transferService(accountB.getAccountNumber(),accountA.getAccountNumber(),10000L, UUID.randomUUID().toString());
 
         //A에 관한 입금 관련 원장
         page = ledgerHistoryService.getHistory(accountA.getAccountNumber(), start, end,HistoryType.DEPOSIT,null,null);

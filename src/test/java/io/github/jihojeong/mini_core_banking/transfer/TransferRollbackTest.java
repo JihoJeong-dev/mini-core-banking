@@ -14,6 +14,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -89,7 +90,7 @@ public class TransferRollbackTest {
 
         assertThrows(
                 DuplicateKeyException.class, () ->
-                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+                transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
 
         sender = accountMapper.findById(accountA.getId());
@@ -136,7 +137,7 @@ public class TransferRollbackTest {
 
         assertThrows(
                 DuplicateKeyException.class, () ->
-                        transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L)
+                        transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), 10000L, UUID.randomUUID().toString())
         );
 
         sender = accountMapper.findById(accountA.getId());

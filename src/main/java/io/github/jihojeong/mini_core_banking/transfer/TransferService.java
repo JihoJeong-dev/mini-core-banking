@@ -17,9 +17,12 @@ public class TransferService {
     @Autowired
     LedgerMapper ledgerMapper;
 
+    @Autowired
+    TransferIdempotencyMapper  transferIdempotencyMapper;
+
 
     @Transactional
-    public TransferLedger transferService(String senderAccountNumber, String receiverAccountNumber, Long amount) {
+    public TransferLedger transferService(String senderAccountNumber, String receiverAccountNumber, Long amount, String idempotencyKey) {
 
         Account sender, receiver, afterLockSender, afterLockReceiver;
         Long senderBalance, receiverBalance;
@@ -30,6 +33,10 @@ public class TransferService {
 
         if (receiverAccountNumber == null) {
             throw new IllegalArgumentException("입금계좌번호 형식이 잘못됐습니다.");
+        }
+
+        if (idempotencyKey == null) {
+            throw new IllegalArgumentException("번호표 형식이 잘못됐습니다.");
         }
 
         sender = accountMapper.findByAccountNumber(senderAccountNumber);
@@ -102,6 +109,14 @@ public class TransferService {
         }
 
         Long noSeq = ledgerMapper.nextTransactionNoSeq();
+
+        //
+        if(transferIdempotencyMapper.findTransactionNo(idempotencyKey) != null) {
+            throw new IllegalStateException("이미 이체가 완료됐습니다.");
+        }
+        else {
+            transferIdempotencyMapper.insert(idempotencyKey, noSeq);
+        }
 
         //sender 원장 생성
         senderLedger.setAccountId(afterLockSender.getId());

@@ -14,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -92,7 +93,7 @@ public class TransferConcurrencyTest {
                 ready.countDown();
                 try {
                     ready.await();
-                    transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), value);
+                    transferService.transferService(accountA.getAccountNumber(), accountB.getAccountNumber(), value, UUID.randomUUID().toString());
                 } catch (InterruptedException e) {
                     errorList.add(e);
                     // await 중 인터럽트되면 예외가 던져지면서 인터럽트 상태가 지워짐
@@ -119,7 +120,7 @@ public class TransferConcurrencyTest {
                 ready.countDown();
                 try {
                     ready.await();
-                    transferService.transferService(accountB.getAccountNumber(), accountA.getAccountNumber(), value);
+                    transferService.transferService(accountB.getAccountNumber(), accountA.getAccountNumber(), value, UUID.randomUUID().toString());
                 } catch (InterruptedException e) {
                     errorList.add(e);
                     // await 중 인터럽트되면 예외가 던져지면서 인터럽트 상태가 지워짐
