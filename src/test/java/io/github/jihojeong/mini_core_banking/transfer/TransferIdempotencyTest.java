@@ -65,20 +65,20 @@ public class TransferIdempotencyTest {
 
         Account afterService;
 
-        TransferLedger firsttransferLedger, secondtransferLedger;
+        TransferLedger firstTransferLedger, secondTransferLedger;
 
-        firsttransferLedger = transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 20000L,idempotencyKey);
+        firstTransferLedger = transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 20000L,idempotencyKey);
 
-        secondtransferLedger = transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 20000L,idempotencyKey);
+        secondTransferLedger = transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 20000L,idempotencyKey);
 
         afterService = accountMapper.findByAccountNumber(accountA.getAccountNumber());
 
-        assertEquals(firsttransferLedger.getSender().getTransactionNo(), secondtransferLedger.getSender().getTransactionNo());
-        assertEquals(firsttransferLedger.getReceiver().getTransactionNo(), secondtransferLedger.getReceiver().getTransactionNo());
+        assertEquals(firstTransferLedger.getSender().getTransactionNo(), secondTransferLedger.getSender().getTransactionNo());
+        assertEquals(firstTransferLedger.getReceiver().getTransactionNo(), secondTransferLedger.getReceiver().getTransactionNo());
 
         assertEquals(80000L, accountMapper.findById(afterService.getId()).getBalance());
-        assertEquals(accountA.getId(), secondtransferLedger.getSender().getAccountId());
-        assertEquals(accountB.getId(), secondtransferLedger.getReceiver().getAccountId());
+        assertEquals(accountA.getId(), secondTransferLedger.getSender().getAccountId());
+        assertEquals(accountB.getId(), secondTransferLedger.getReceiver().getAccountId());
 
     }
 

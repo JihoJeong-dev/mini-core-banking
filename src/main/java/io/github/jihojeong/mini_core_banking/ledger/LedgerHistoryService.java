@@ -19,7 +19,7 @@ public class LedgerHistoryService {
 
 
     public HistoryPage getHistory(String accountNumber, LocalDate startDate, LocalDate endDate, HistoryType type,
-                                  LocalDateTime lastDate, Long lastId) {
+                                  LocalDateTime cursorTime, Long cursorId) {
 
         Account account;
         String firstType, secondType;
@@ -65,7 +65,7 @@ public class LedgerHistoryService {
         }
         //21건 조회 -> 20건 + 다음이 더 있는지
 
-        ledgerHistory = ledgerMapper.findHistory(account.getId(),startTime,endTime,firstType,secondType,21L,lastDate,lastId);
+        ledgerHistory = ledgerMapper.findHistory(account.getId(),startTime,endTime,firstType,secondType,21L,cursorTime,cursorId);
 
         if (ledgerHistory.size() > 20) {
             historyPage = new HistoryPage(ledgerHistory.subList(0, 20), true);

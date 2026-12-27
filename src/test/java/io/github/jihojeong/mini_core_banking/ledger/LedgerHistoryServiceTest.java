@@ -145,8 +145,8 @@ public class LedgerHistoryServiceTest {
 
         LocalDate start = LocalDate.of(2026, 12, 1);
         LocalDate end = LocalDate.of(2026, 12, 25);
-        LocalDateTime lastDate;
-        Long lastId;
+        LocalDateTime cursorTime;
+        Long cursorId;
 
         for(int i = 0; i < 45; i++) {
             insertLedger(LocalDateTime.of(2026, 12, 1, 0, 0).plusMinutes(i), accountA, "DEPOSIT");
@@ -156,19 +156,19 @@ public class LedgerHistoryServiceTest {
         assertEquals(20,page.getHistories().size());
         assertTrue(page.isHasNext());
 
-        lastDate = page.getHistories().get(page.getHistories().size()-1).getCreatedAt();
-        lastId = page.getHistories().get(page.getHistories().size()-1).getId();
+        cursorTime = page.getHistories().get(page.getHistories().size()-1).getCreatedAt();
+        cursorId = page.getHistories().get(page.getHistories().size()-1).getId();
 
-        page = ledgerHistoryService.getHistory(accountA.getAccountNumber(), start, end,HistoryType.ALL,lastDate,lastId);
-        assertEquals(lastDate.minusMinutes(1),page.getHistories().get(0).getCreatedAt());
+        page = ledgerHistoryService.getHistory(accountA.getAccountNumber(), start, end,HistoryType.ALL,cursorTime,cursorId);
+        assertEquals(cursorTime.minusMinutes(1),page.getHistories().get(0).getCreatedAt());
         assertEquals(20,page.getHistories().size());
         assertTrue(page.isHasNext());
 
-        lastDate = page.getHistories().get(page.getHistories().size()-1).getCreatedAt();
-        lastId = page.getHistories().get(page.getHistories().size()-1).getId();
+        cursorTime = page.getHistories().get(page.getHistories().size()-1).getCreatedAt();
+        cursorId = page.getHistories().get(page.getHistories().size()-1).getId();
 
-        page = ledgerHistoryService.getHistory(accountA.getAccountNumber(), start, end,HistoryType.ALL,lastDate,lastId);
-        assertEquals(lastDate.minusMinutes(1),page.getHistories().get(0).getCreatedAt());
+        page = ledgerHistoryService.getHistory(accountA.getAccountNumber(), start, end,HistoryType.ALL,cursorTime,cursorId);
+        assertEquals(cursorTime.minusMinutes(1),page.getHistories().get(0).getCreatedAt());
         assertEquals(5,page.getHistories().size());
         assertFalse(page.isHasNext());
 
