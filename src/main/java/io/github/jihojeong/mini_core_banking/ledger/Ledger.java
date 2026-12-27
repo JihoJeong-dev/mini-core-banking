@@ -11,7 +11,7 @@ public class Ledger {
     private Long amount;
     private Long balanceAfter;
     private Long counterpartyAccountId;
-    private LocalDateTime created_at;
+    private LocalDateTime createdAt;
 
     public Long getId() {
         return id;
@@ -70,10 +70,10 @@ public class Ledger {
     }
 
     public LocalDateTime getCreatedAt() {
-        return created_at;
+        return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
-        this.created_at = createdAt;
+        this.createdAt = createdAt;
     }
 }

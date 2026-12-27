@@ -70,10 +70,10 @@ public class TransferConcurrencyTest {
         List<Long> AtoB = new ArrayList<>();
         List<Long> BtoA = new ArrayList<>();
 
-        List<Ledger> ledgerAtoB_In = new ArrayList<>();
-        List<Ledger> ledgerAtoB_Out = new ArrayList<>();
-        List<Ledger> ledgerBtoA_In = new ArrayList<>();
-        List<Ledger> ledgerBtoA_Out = new ArrayList<>();
+        List<Ledger> ledgerA_In = new ArrayList<>();
+        List<Ledger> ledgerA_Out = new ArrayList<>();
+        List<Ledger> ledgerB_In = new ArrayList<>();
+        List<Ledger> ledgerB_Out = new ArrayList<>();
 
         ConcurrentLinkedQueue<Exception> errorList = new ConcurrentLinkedQueue<>();
 
@@ -156,17 +156,17 @@ public class TransferConcurrencyTest {
         afterA = accountMapper.findById(accountA.getId());
         afterB = accountMapper.findById(accountB.getId());
 
-        ledgerAtoB_In = ledgerMapper.findByAccountId(accountA.getId(), "TRANSFER_IN");
-        ledgerAtoB_Out = ledgerMapper.findByAccountId(accountA.getId(), "TRANSFER_OUT");
+        ledgerA_In = ledgerMapper.findByAccountId(accountA.getId(), "TRANSFER_IN");
+        ledgerA_Out = ledgerMapper.findByAccountId(accountA.getId(), "TRANSFER_OUT");
 
-        assertEquals(5, ledgerAtoB_In.size());
-        assertEquals(5, ledgerAtoB_Out.size());
+        assertEquals(5, ledgerA_In.size());
+        assertEquals(5, ledgerA_Out.size());
 
-        ledgerBtoA_In = ledgerMapper.findByAccountId(accountB.getId(), "TRANSFER_IN");
-        ledgerBtoA_Out = ledgerMapper.findByAccountId(accountB.getId(), "TRANSFER_OUT");
+        ledgerB_In = ledgerMapper.findByAccountId(accountB.getId(), "TRANSFER_IN");
+        ledgerB_Out = ledgerMapper.findByAccountId(accountB.getId(), "TRANSFER_OUT");
 
-        assertEquals(5, ledgerBtoA_In.size());
-        assertEquals(5, ledgerBtoA_Out.size());
+        assertEquals(5, ledgerB_In.size());
+        assertEquals(5, ledgerB_Out.size());
 
         long sumAtoB = AtoB.stream().mapToLong(Long::longValue).sum();
         long sumBtoA = BtoA.stream().mapToLong(Long::longValue).sum();

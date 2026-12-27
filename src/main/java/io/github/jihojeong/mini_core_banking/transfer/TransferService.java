@@ -142,15 +142,15 @@ public class TransferService {
             throw new IllegalStateException("잔액 변경에 실패했습니다.");
         }
 
-        Long noSeq = ledgerMapper.nextTransactionNoSeq();
+        Long transactionNo = ledgerMapper.nextTransactionNoSeq();
 
         //멱등키 넣기
-        transferIdempotencyMapper.insert(idempotencyKey, noSeq);
+        transferIdempotencyMapper.insert(idempotencyKey, transactionNo);
 
 
         //sender 원장 생성
         senderLedger.setAccountId(afterLockSender.getId());
-        senderLedger.setTransactionNo(noSeq);
+        senderLedger.setTransactionNo(transactionNo);
         senderLedger.setType("TRANSFER_OUT");
         senderLedger.setAmount(amount);
         senderLedger.setBalanceAfter(senderBalance - amount);
@@ -165,7 +165,7 @@ public class TransferService {
         }
 
         receiverLedger.setAccountId(afterLockReceiver.getId());
-        receiverLedger.setTransactionNo(noSeq);
+        receiverLedger.setTransactionNo(transactionNo);
         receiverLedger.setType("TRANSFER_IN");
         receiverLedger.setAmount(amount);
         receiverLedger.setBalanceAfter(receiverBalance + amount);
