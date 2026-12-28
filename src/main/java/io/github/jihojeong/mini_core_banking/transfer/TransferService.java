@@ -2,6 +2,7 @@ package io.github.jihojeong.mini_core_banking.transfer;
 
 import io.github.jihojeong.mini_core_banking.account.Account;
 import io.github.jihojeong.mini_core_banking.account.AccountMapper;
+import io.github.jihojeong.mini_core_banking.account.AccountNotFoundException;
 import io.github.jihojeong.mini_core_banking.account.InsufficientBalanceException;
 import io.github.jihojeong.mini_core_banking.ledger.Ledger;
 import io.github.jihojeong.mini_core_banking.ledger.LedgerMapper;
@@ -46,11 +47,11 @@ public class TransferService {
         receiver = accountMapper.findByAccountNumber(receiverAccountNumber);
 
         if (receiver == null) {
-            throw new IllegalArgumentException("존재하지 않는 계좌번호 입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌번호 입니다.");
         }
 
         if (sender == null) {
-            throw new IllegalArgumentException("존재하지 않는 계좌번호 입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌번호 입니다.");
         }
         if (sender.getAccountNumber().equals(receiver.getAccountNumber())) {
             throw new IllegalArgumentException("자신의 계좌로 입금은 불가능합니다.");

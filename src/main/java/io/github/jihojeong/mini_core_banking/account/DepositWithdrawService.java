@@ -22,7 +22,7 @@ public class DepositWithdrawService {
         int update;
 
         if (account == null) {
-            throw new IllegalArgumentException("존재하지 않는 계좌입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌입니다.");
         }
 
         if (amount == null || amount <= 0) {
@@ -78,7 +78,7 @@ public class DepositWithdrawService {
         Account account = accountMapper.findByAccountNumber(accountNumber);
 
         if (account == null) {
-            throw new IllegalArgumentException("존재하지 않는 계좌입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌입니다.");
         }
 
         if (amount == null || amount <= 0) {
