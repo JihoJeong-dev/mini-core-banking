@@ -30,6 +30,10 @@ public class TransferService {
         Account sender, receiver, afterLockSender, afterLockReceiver;
         Long senderBalance, receiverBalance, firstTransactionNo;
 
+        if (idempotencyKey == null || idempotencyKey.isBlank()|| idempotencyKey.length() > 36) {
+            throw new IllegalArgumentException("멱등키값이 잘못 되었습니다.");
+        }
+
         //Oracle이 Mybatis 의 OTHER 값을 못받아서 NULL 검사를 미리 진행
         if (senderAccountNumber == null) {
             throw new IllegalArgumentException("출금계좌번호 형식이 잘못됐습니다.");
@@ -37,10 +41,6 @@ public class TransferService {
 
         if (receiverAccountNumber == null) {
             throw new IllegalArgumentException("입금계좌번호 형식이 잘못됐습니다.");
-        }
-
-        if (idempotencyKey == null) {
-            throw new IllegalArgumentException("번호표 형식이 잘못됐습니다.");
         }
 
         sender = accountMapper.findByAccountNumber(senderAccountNumber);
