@@ -70,8 +70,8 @@ public class TransferServiceTest {
         assertEquals(80000L, accountMapper.findById(accountB.getId()).getBalance());
 
         //반환된 원장
-        senderLedger = transferLedger.getSender();
-        receiverLedger = transferLedger.getReceiver();
+        senderLedger = transferLedger.getSenderLedger();
+        receiverLedger = transferLedger.getReceiverLedger();
 
         assertEquals(senderLedger.getTransactionNo(), receiverLedger.getTransactionNo());
         assertEquals("TRANSFER_OUT", senderLedger.getType());

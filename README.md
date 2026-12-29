@@ -7,6 +7,7 @@
 - Java 17, Spring Boot 4, MyBatis
 - Oracle Database Free (Docker), Flyway
 - JUnit 5
+- Swagger UI
 
 ## 기능
 - [x] 계좌 개설, 조회
@@ -15,6 +16,18 @@
 - [x] 거래내역 조회
 - [x] 멱등키 처리
 - [x] 대사 (잔액과 원장 맞춰 보기)
+
+## API
+| 기능 | 요청 |
+|---|---|
+| 계좌 개설 | `POST /accounts` |
+| 계좌 조회 | `GET /accounts/{accountNumber}` |
+| 입금 | `POST /deposit` |
+| 출금 | `POST /withdraw` |
+| 이체 | `POST /transfer` (`Idempotency-Key` 헤더 필요) |
+| 거래내역 | `GET /accounts/{accountNumber}/history` |
+
+앱을 켜고 `http://localhost:8080/swagger-ui.html`에서 바로 보내 볼 수 있습니다.
 
 ## 설계에서 신경 쓴 것
 - **원장**: 추가만 하고 수정·삭제하지 않음. 잔액 변경과 원장 기록은 한 트랜잭션

@@ -5,7 +5,7 @@
 
 <mapper namespace="io.github.jihojeong.mini_core_banking.ledger.LedgerMapper">
 
-    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id,createdAt" keyColumn="id,created_at">
         INSERT INTO ledger (transaction_no, account_id, type, amount, balance_after, counterparty_account_id)
         VALUES (#{transactionNo}, #{accountId}, #{type}, #{amount}, #{balanceAfter},
         #{counterpartyAccountId, jdbcType=NUMERIC})

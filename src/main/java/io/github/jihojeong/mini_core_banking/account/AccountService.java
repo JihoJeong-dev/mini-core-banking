@@ -30,6 +30,7 @@ public class AccountService {
         account.setBalance(0L);
 
         accountMapper.insert(account);
+        account = accountMapper.findById(account.getId());
         return account;
     }
 
@@ -38,7 +39,7 @@ public class AccountService {
         Account account = accountMapper.findByAccountNumber(accountNumber);
 
         if (account == null) {
-            throw new IllegalArgumentException("존재하지 않는 계좌입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌입니다.");
         }
         return account;
     }

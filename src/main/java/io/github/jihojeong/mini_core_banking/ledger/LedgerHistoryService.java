@@ -2,6 +2,7 @@ package io.github.jihojeong.mini_core_banking.ledger;
 
 import io.github.jihojeong.mini_core_banking.account.Account;
 import io.github.jihojeong.mini_core_banking.account.AccountMapper;
+import io.github.jihojeong.mini_core_banking.account.AccountNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +46,7 @@ public class LedgerHistoryService {
         account = accountMapper.findByAccountNumber(accountNumber);
 
         if (account == null){
-            throw new IllegalArgumentException("존재하지 않는 계좌입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌입니다.");
         }
         //날짜 -> 시각
         startTime = startDate.atStartOfDay();

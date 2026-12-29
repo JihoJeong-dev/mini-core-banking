@@ -2,6 +2,7 @@ package io.github.jihojeong.mini_core_banking.transfer;
 
 import io.github.jihojeong.mini_core_banking.account.Account;
 import io.github.jihojeong.mini_core_banking.account.AccountMapper;
+import io.github.jihojeong.mini_core_banking.account.AccountNotFoundException;
 import io.github.jihojeong.mini_core_banking.account.InsufficientBalanceException;
 import io.github.jihojeong.mini_core_banking.ledger.Ledger;
 import io.github.jihojeong.mini_core_banking.ledger.LedgerMapper;
@@ -29,6 +30,10 @@ public class TransferService {
         Account sender, receiver, afterLockSender, afterLockReceiver;
         Long senderBalance, receiverBalance, firstTransactionNo;
 
+        if (idempotencyKey == null || idempotencyKey.isBlank()|| idempotencyKey.length() > 36) {
+            throw new IllegalArgumentException("멱등키값이 잘못 되었습니다.");
+        }
+
         //Oracle이 Mybatis 의 OTHER 값을 못받아서 NULL 검사를 미리 진행
         if (senderAccountNumber == null) {
             throw new IllegalArgumentException("출금계좌번호 형식이 잘못됐습니다.");
@@ -38,19 +43,15 @@ public class TransferService {
             throw new IllegalArgumentException("입금계좌번호 형식이 잘못됐습니다.");
         }
 
-        if (idempotencyKey == null) {
-            throw new IllegalArgumentException("번호표 형식이 잘못됐습니다.");
-        }
-
         sender = accountMapper.findByAccountNumber(senderAccountNumber);
         receiver = accountMapper.findByAccountNumber(receiverAccountNumber);
 
         if (receiver == null) {
-            throw new IllegalArgumentException("존재하지 않는 계좌번호 입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌번호 입니다.");
         }
 
         if (sender == null) {
-            throw new IllegalArgumentException("존재하지 않는 계좌번호 입니다.");
+            throw new AccountNotFoundException("존재하지 않는 계좌번호 입니다.");
         }
         if (sender.getAccountNumber().equals(receiver.getAccountNumber())) {
             throw new IllegalArgumentException("자신의 계좌로 입금은 불가능합니다.");
@@ -89,9 +90,9 @@ public class TransferService {
             }
 
             //같은 요청이 아닌것을 거르기위함
-            if(!transferLedger.getReceiver().getAccountId().equals(receiver.getId()) ||
-                    !transferLedger.getSender().getAccountId().equals(sender.getId()) ||
-                        !transferLedger.getReceiver().getAmount().equals(amount)) {
+            if(!transferLedger.getReceiverLedger().getAccountId().equals(receiver.getId()) ||
+                    !transferLedger.getSenderLedger().getAccountId().equals(sender.getId()) ||
+                        !transferLedger.getReceiverLedger().getAmount().equals(amount)) {
                 throw new IllegalArgumentException("이미 다른 이체에 사용된 멱등키입니다.");
             }
 
