@@ -17,14 +17,16 @@ public class AccountController {
 
     //계좌 조회
     @GetMapping("/accounts/{accountNumber}")
-    public Account getAccount(@PathVariable String accountNumber) {
-        return accountService.getAccount(accountNumber);
+    public AccountResponse getAccount(@PathVariable String accountNumber) {
+        Account account = accountService.getAccount(accountNumber);
+        return new AccountResponse(account);
     }
 
     //계좌 개설
     @PostMapping("/accounts")
-    public Account openAccount(@RequestBody OpenAccountRequest request) {
-        return accountService.open(request.getOwnerName());
+    public AccountResponse openAccount(@RequestBody OpenAccountRequest request) {
+        Account account = accountService.open(request.getOwnerName());
+        return new AccountResponse(account);
     }
 
 }
