@@ -73,12 +73,12 @@ public class TransferIdempotencyTest {
 
         afterService = accountMapper.findByAccountNumber(accountA.getAccountNumber());
 
-        assertEquals(firstTransferLedger.getSender().getTransactionNo(), secondTransferLedger.getSender().getTransactionNo());
-        assertEquals(firstTransferLedger.getReceiver().getTransactionNo(), secondTransferLedger.getReceiver().getTransactionNo());
+        assertEquals(firstTransferLedger.getSenderLedger().getTransactionNo(), secondTransferLedger.getSenderLedger().getTransactionNo());
+        assertEquals(firstTransferLedger.getReceiverLedger().getTransactionNo(), secondTransferLedger.getReceiverLedger().getTransactionNo());
 
         assertEquals(80000L, accountMapper.findById(afterService.getId()).getBalance());
-        assertEquals(accountA.getId(), secondTransferLedger.getSender().getAccountId());
-        assertEquals(accountB.getId(), secondTransferLedger.getReceiver().getAccountId());
+        assertEquals(accountA.getId(), secondTransferLedger.getSenderLedger().getAccountId());
+        assertEquals(accountB.getId(), secondTransferLedger.getReceiverLedger().getAccountId());
 
     }
 
@@ -94,8 +94,8 @@ public class TransferIdempotencyTest {
 
         transferLedger = transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 100000L,idempotencyKey);
 
-        assertEquals(accountA.getId(), transferLedger.getSender().getAccountId());
-        assertEquals(accountB.getId(), transferLedger.getReceiver().getAccountId());
+        assertEquals(accountA.getId(), transferLedger.getSenderLedger().getAccountId());
+        assertEquals(accountB.getId(), transferLedger.getReceiverLedger().getAccountId());
 
 
 
@@ -115,8 +115,8 @@ public class TransferIdempotencyTest {
         accountMapper.updateStatus(accountA.getId(),"SUSPENDED");
 
         transferLedger = transferService.transferService(accountA.getAccountNumber(),accountB.getAccountNumber(), 20000L,idempotencyKey);
-        assertEquals(accountA.getId(), transferLedger.getSender().getAccountId());
-        assertEquals(accountB.getId(), transferLedger.getReceiver().getAccountId());
+        assertEquals(accountA.getId(), transferLedger.getSenderLedger().getAccountId());
+        assertEquals(accountB.getId(), transferLedger.getReceiverLedger().getAccountId());
 
     }
 
