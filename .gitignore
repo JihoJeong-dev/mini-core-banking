@@ -36,3 +36,6 @@ out/
 ### VS Code ###
 .vscode/
 CLAUDE.md
+
+### 비밀번호 ###
+.env
