@@ -100,6 +100,16 @@ public class LedgerHistoryServiceTest {
             ledgerHistoryService.getHistory(accountA.getAccountNumber(),start,end,null,null,null);
         });
 
+        //커서 시각만 있음
+        assertThrows(IllegalArgumentException.class, () -> {
+            ledgerHistoryService.getHistory(accountA.getAccountNumber(),start,end,HistoryType.ALL,start.atStartOfDay(),null);
+        });
+
+        //커서 id만 있음
+        assertThrows(IllegalArgumentException.class, () -> {
+            ledgerHistoryService.getHistory(accountA.getAccountNumber(),start,end,HistoryType.ALL,null,1L);
+        });
+
         //시작날과 마지막 날짜가 동일 -> 통과해야함
         assertDoesNotThrow(() -> {
             ledgerHistoryService.getHistory(accountA.getAccountNumber(),start,start,HistoryType.ALL,null,null);

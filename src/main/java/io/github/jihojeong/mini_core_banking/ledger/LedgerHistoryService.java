@@ -41,6 +41,10 @@ public class LedgerHistoryService {
         if (endDate.isAfter(startDate.plusYears(2))) {
             throw new IllegalArgumentException("최대 조회기간은 2년 입니다.");
         }
+        //커서는 시각과 id가 같이 와야함
+        if ((cursorTime == null) != (cursorId == null)) {
+            throw new IllegalArgumentException("커서 값을 확인하세요.");
+        }
         //계좌 유 무 검사
 
         account = accountMapper.findByAccountNumber(accountNumber);
